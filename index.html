@@ -977,7 +977,7 @@
 </div>
 
 <script>
-const APP_VERSION = '8.3';
+const APP_VERSION = '8.4';
 const STORAGE_KEY = 'trial-calendar-state-v3';
 
 // ---- Supabase cloud sync ----
@@ -1401,8 +1401,10 @@ function solanaceousFertItems() {
 
 function computePlannedItems(trial) {
   if (trial.details.cropKey === 'rice') {
-    const d = trial.details;
-    return riceFertItems(d.rateKey || 'wet', parseFloat(d.totalAreaSqm) || 0, parseFloat(d.plotSizeSqm) || 0);
+    return (cropPrograms.rice || []).map(function(item, idx) {
+      const displayNote = item.stage ? (item.note ? item.note + ' — ' + item.stage : item.stage) : item.note;
+      return Object.assign({}, item, { id: RICE_LEGACY_IDS[idx] || ('riceprog_' + idx), note: displayNote });
+    });
   }
   if (isSolanaceous(trial.details.cropKey)) {
     return (cropPrograms.solanaceous || []).map(function(item, idx) {
@@ -1608,14 +1610,27 @@ function defaultCornProgram(type) {
   if (sweet) add(45, 'fert', 'Complete (14-14-14)', '3 sack/ha — apply at 45 DAP', '3rd Side Dress (45 DAP)');
   return items;
 }
+// Rice program — fully editable. Seeded with the previous auto NPK schedule (wet season 90-40-90 → kg product/ha; dry 120-60-120 noted).
+function defaultRiceProgram() {
+  const items = [];
+  function add(dat, title, note, stage) { items.push({ dat: dat, type: 'fert', title: title, note: note, stage: stage }); }
+  add(0, 'Complete (14-14-14)', '142.86 kg/ha — wet 90-40-90 (dry 120-60-120: use 214.29)', 'Basal');
+  add(14, 'Complete (14-14-14)', '142.86 kg/ha — wet 90-40-90 (dry 120-60-120: use 214.29)', 'Early Tillering');
+  add(28, 'Urea (46-0-0)', '54.35 kg/ha — wet 90-40-90 (dry 120-60-120: use 65.22)', 'Active Tillering');
+  add(35, 'Urea (46-0-0)', '54.35 kg/ha — before PI (dry 120-60-120: use 65.22)', 'Active Tillering');
+  add(38, 'Muriate of Potash (0-0-60)', '83.33 kg/ha — near PI (dry 120-60-120: use 100)', 'Panicle Initiation');
+  return items;
+}
+const RICE_LEGACY_IDS = ['complete1', 'complete2', 'urea1', 'urea2', 'potash'];
 const CORN_GROUP_KEYS = ['fieldcorn', 'sweetcorn'];
 function ensureCropProgramDefaults() {
   if (!Array.isArray(cropPrograms.solanaceous)) cropPrograms.solanaceous = defaultSolanaceousProgram();
+  if (!Array.isArray(cropPrograms.rice)) cropPrograms.rice = defaultRiceProgram();
   if (!Array.isArray(cropPrograms.fieldcorn)) cropPrograms.fieldcorn = defaultCornProgram('field');
   if (!Array.isArray(cropPrograms.sweetcorn)) cropPrograms.sweetcorn = defaultCornProgram('sweet');
 }
 function cornGroupKey(trial) { return trial.details.cornType === 'sweet' ? 'sweetcorn' : 'fieldcorn'; }
-let cropPrograms = { solanaceous: defaultSolanaceousProgram(), fieldcorn: defaultCornProgram('field'), sweetcorn: defaultCornProgram('sweet') };
+let cropPrograms = { solanaceous: defaultSolanaceousProgram(), rice: defaultRiceProgram(), fieldcorn: defaultCornProgram('field'), sweetcorn: defaultCornProgram('sweet') };
 function loadCropPrograms() {
   try {
     const raw = localStorage.getItem(CROP_PROGRAMS_STORAGE_KEY);
@@ -1938,6 +1953,7 @@ function showReminders() {
 
 const CROP_PROGRAM_GROUPS = [
   { key: 'solanaceous', label: 'Solanaceous', sub: 'Eggplant, Tomato, Chili' },
+  { key: 'rice', label: 'Rice', sub: 'All Rice trials (Complete, Urea, MOP, etc.)' },
   { key: 'fieldcorn', label: 'Field Corn', sub: 'Corn trials set to Field Corn' },
   { key: 'sweetcorn', label: 'Sweet Corn', sub: 'Corn trials set to Sweet Corn' }
 ];
@@ -3226,7 +3242,7 @@ function renderDetails() {
   dRate.value = t.details.rateKey || 'wet';
   dTotalArea.value = t.details.totalAreaSqm || '';
   dPlotSize.value = t.details.plotSizeSqm || '';
-  riceRateCard.style.display = t.details.cropKey === 'rice' ? 'block' : 'none';
+  riceRateCard.style.display = 'none'; // rice fertilizer is now an editable Crop Program (Home → Crop Programs → Rice)
   document.getElementById('d-corn-type-field').style.display = t.details.cropKey === 'corn' ? 'block' : 'none';
   document.getElementById('d-corn-type').value = t.details.cornType === 'sweet' ? 'sweet' : 'field';
 
