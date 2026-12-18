@@ -403,6 +403,7 @@
     <div class="home-nav-btn" id="go-reminders-btn">Reminders</div>
     <div class="home-nav-btn" id="go-archived-btn">Archived</div>
     <div class="home-nav-btn" id="go-settings-btn">Settings</div>
+    <div class="home-nav-btn" id="go-week-btn" style="grid-column: span 3;">📅 This Week — by site</div>
     <div class="home-nav-btn" id="go-pests-btn" style="grid-column: span 3;">🐛 Pest Database</div>
   </div>
 
@@ -434,6 +435,11 @@
     <div class="field">
       <label for="nt-variety">Variety (optional)</label>
       <input type="text" id="nt-variety" placeholder="e.g. RC160, Co39">
+    </div>
+    <div class="field">
+      <label for="nt-site">Site</label>
+      <input type="text" id="nt-site" list="site-list" placeholder="e.g. Masaya, Dayap">
+      <div class="field-hint">Used by the This Week view to group tasks by location.</div>
     </div>
     <div class="field" id="nt-corn-type-field" style="display:none;">
       <label for="nt-corn-type">Corn Type</label>
@@ -611,6 +617,17 @@
 </div>
 
 <datalist id="pest-name-list"></datalist>
+<datalist id="site-list"></datalist>
+<div id="view-week" class="home-wrap" style="display:none;">
+  <div class="cal-nav">
+    <button id="week-prev">‹</button>
+    <div class="cal-title" id="week-title"></div>
+    <button id="week-next">›</button>
+  </div>
+  <div class="card" id="week-summary" style="padding:12px 14px;"></div>
+  <label class="checkbox-row" style="margin:0 2px 12px;"><input type="checkbox" id="week-hide-done" checked><span style="font-size:0.85em;">Hide completed items</span></label>
+  <div id="week-days"></div>
+</div>
 <div id="view-pests" class="home-wrap" style="display:none;">
   <div class="card" id="pest-form-card">
     <div class="section-label" id="pest-form-title">Add a pest</div>
@@ -712,6 +729,11 @@
       <div class="field">
         <label for="d-variety">Variety</label>
         <input type="text" id="d-variety" placeholder="e.g. RC160, Co39">
+      </div>
+      <div class="field">
+        <label for="d-site">Site</label>
+        <input type="text" id="d-site" list="site-list" placeholder="e.g. Masaya, Dayap">
+        <div class="field-hint">Used by the This Week view to group tasks by location.</div>
       </div>
       <div class="field" id="d-corn-type-field" style="display:none;">
         <label for="d-corn-type">Corn Type</label>
@@ -977,7 +999,7 @@
 </div>
 
 <script>
-const APP_VERSION = '8.4';
+const APP_VERSION = '8.6';
 const STORAGE_KEY = 'trial-calendar-state-v3';
 
 // ---- Supabase cloud sync ----
@@ -1444,7 +1466,7 @@ function makeTrial(cropKey, variety, trialType, targetPestKey, targetPestOther) 
   return {
     id: 't' + Date.now(),
     details: {
-      title: '', crop: meta.label, cropKey: cropKey, variety: variety || '', sowing: '', planting: todayStr(), trialType: trialType || '',
+      title: '', site: '', crop: meta.label, cropKey: cropKey, variety: variety || '', sowing: '', planting: todayStr(), trialType: trialType || '',
       plantingDistance: '', plantingDistancePlant: '', plantingDistanceRow: '', numberOfHills: '', targetPestKey: targetPestKey || '', targetPestOther: targetPestOther || '', location: null, locationName: '', rateKey: 'wet', totalAreaSqm: '', plotSizeSqm: ''
     },
     appIntervalDays: 7,
@@ -1783,6 +1805,7 @@ function loadState() {
           if (!Array.isArray(t.assessmentDays)) t.assessmentDays = [1, 3, 7];
           if (!Array.isArray(t.activities)) t.activities = [];
           if (typeof t.details.title !== 'string') t.details.title = '';
+          if (typeof t.details.site !== 'string') t.details.site = '';
           if (typeof t.details.plantingDistance !== 'string') t.details.plantingDistance = '';
           if (t.details.location === undefined) t.details.location = null;
           if (typeof t.details.locationName !== 'string') t.details.locationName = '';
@@ -1857,6 +1880,7 @@ const viewCropPrograms = document.getElementById('view-crop-programs');
 const viewCropProgramEditor = document.getElementById('view-crop-program-editor');
 const viewReminders = document.getElementById('view-reminders');
 const viewPests = document.getElementById('view-pests');
+const viewWeek = document.getElementById('view-week');
 const viewArchived = document.getElementById('view-archived');
 const viewTrial = document.getElementById('view-trial');
 const viewSettings = document.getElementById('view-settings');
@@ -1877,6 +1901,7 @@ function hideAllViews() {
   viewCropProgramEditor.style.display = 'none';
   viewReminders.style.display = 'none';
   viewPests.style.display = 'none';
+  viewWeek.style.display = 'none';
   viewArchived.style.display = 'none';
   viewSettings.style.display = 'none';
   viewAuth.style.display = 'none';
@@ -2632,7 +2657,7 @@ function collectAllActiveTrialEvents() {
   state.trials.filter(function(t) { return !t.archived; }).forEach(function(t) {
     const meta = cropMeta(t.details.cropKey);
     collectTrialEvents(t).forEach(function(e) {
-      events.push(Object.assign({}, e, { trialId: t.id, trialName: displayTitle(t), trialEmoji: meta.emoji }));
+      events.push(Object.assign({}, e, { trialId: t.id, trialName: displayTitle(t), trialEmoji: meta.emoji, trialSite: (t.details.site || '').trim() }));
     });
   });
   extReminders.filter(function(r) { return r.date; }).forEach(function(r) {
@@ -2643,6 +2668,7 @@ function collectAllActiveTrialEvents() {
       type: 'reminder',
       checked: r.done,
       trialId: null,
+      trialSite: '',
       trialName: 'Reminder',
       trialEmoji: '📝'
     });
@@ -2725,6 +2751,87 @@ function renderHomeCalDaySummary(events, dateObj) {
   });
 }
 
+// ---- This Week (by site) ----
+let weekOffsetDays = 0;
+function showWeek() {
+  hideAllViews();
+  viewWeek.style.display = 'block';
+  backBtn.style.display = 'inline-block';
+  appTitle.textContent = '📅 This Week';
+  headerSub.textContent = 'All trials, grouped by site and day';
+  weekOffsetDays = 0;
+  refreshSiteList();
+  renderWeek();
+}
+function renderWeek() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const start = new Date(today); start.setDate(start.getDate() + weekOffsetDays);
+  const end = new Date(start); end.setDate(end.getDate() + 6);
+  document.getElementById('week-title').textContent = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' – ' + end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const hideDone = document.getElementById('week-hide-done').checked;
+  const all = collectAllActiveTrialEvents().filter(function(e) { return !(hideDone && e.checked); });
+
+  const siteDays = {};   // site -> number of days with work
+  let multiSiteDays = 0;
+  const daysEl = document.getElementById('week-days');
+  daysEl.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const day = new Date(start); day.setDate(day.getDate() + i);
+    const evs = all.filter(function(e) { return sameDay(e.dateObj, day); });
+    const bySite = {};
+    evs.forEach(function(e) { const k = e.trialSite || (e.trialId ? '' : '__general'); (bySite[k] = bySite[k] || []).push(e); });
+    const realSites = Object.keys(bySite).filter(function(k) { return k && k !== '__general'; });
+    realSites.forEach(function(k) { siteDays[k] = (siteDays[k] || 0) + 1; });
+    const multi = realSites.length > 1;
+    if (multi) multiSiteDays++;
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.padding = '12px 14px';
+    if (isToday(day)) card.style.outline = '2px solid #e0a030';
+    let html = '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:' + (evs.length ? '8' : '0') + 'px;">' +
+      '<b>' + day.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + (isToday(day) ? ' · Today' : '') + '</b>' +
+      (multi ? '<span class="tag tag-pest" style="margin:0;">⚠ ' + realSites.length + ' sites</span>' : (evs.length ? '' : '<span style="font-size:0.78em; color:#889;">Free</span>')) + '</div>';
+    Object.keys(bySite).sort(function(a, b) {
+      const ra = (a === '' || a === '__general') ? 1 : 0, rb = (b === '' || b === '__general') ? 1 : 0;
+      return ra - rb || a.localeCompare(b);
+    }).forEach(function(k) {
+      const label = k === '__general' ? '📝 General reminders' : (k ? '📍 ' + escHtml(k) : '📍 No site set');
+      html += '<div class="section-label" style="margin:8px 0 4px;">' + label + '</div>';
+      bySite[k].forEach(function(e, idx) {
+        let amtHtml = '';
+        if (e.rateNote && e.trialId) {
+          const tr = state.trials.find(function(x) { return x.id === e.trialId; });
+          if (tr) {
+            const r = computeItemAmount(tr, e.rateTitle, e.rateNote);
+            const txt = formatItemAmount(r);
+            if (txt) amtHtml = '<div style="margin:2px 0 0 24px; font-size:0.92em; color:#1a5236; font-weight:600;">🧪 ' + txt + '</div>';
+            else if (r.reason && /Total Area|Number of Hills/.test(r.reason)) amtHtml = '<div style="margin:2px 0 0 24px; font-size:0.8em; color:#a3441d;">⚠ ' + escHtml(r.reason) + '</div>';
+          }
+        }
+        const tagClass = e.type === 'fert' ? 'tag-fert' : (e.type === 'assess' ? 'tag-assess' : (e.type === 'activity' ? 'tag-activity' : (e.type === 'reminder' ? 'tag-added' : 'tag-pest')));
+        const tagLabel = e.type === 'fert' ? 'FERT' : (e.type === 'assess' ? 'ASSESS' : (e.type === 'activity' ? 'ACTIVITY' : (e.type === 'reminder' ? 'REMINDER' : 'PEST')));
+        html += '<div class="week-item" data-trial="' + (e.trialId || '') + '" style="font-size:0.84em; padding:5px 0; cursor:pointer;' + (e.checked ? 'opacity:0.5; text-decoration:line-through;' : '') + '">' +
+          e.trialEmoji + ' <b>' + escHtml(e.trialName) + '</b> — ' + e.title + ' <span class="tag ' + tagClass + '">' + tagLabel + '</span>' + amtHtml + '</div>';
+      });
+    });
+    card.innerHTML = html;
+    card.querySelectorAll('.week-item').forEach(function(el) {
+      el.addEventListener('click', function() { if (el.dataset.trial) showTrial(el.dataset.trial); else showReminders(); });
+    });
+    daysEl.appendChild(card);
+  }
+  const sum = document.getElementById('week-summary');
+  const parts = Object.keys(siteDays).sort().map(function(k) { return '<b>' + escHtml(k) + '</b>: ' + siteDays[k] + ' day' + (siteDays[k] > 1 ? 's' : ''); });
+  sum.innerHTML = '<div class="section-label" style="margin:0 0 6px;">Site visits this week</div>' +
+    (parts.length ? '<div style="font-size:0.88em;">' + parts.join(' · ') + '</div>' : '<div style="font-size:0.85em; color:#889;">No site-tagged work. Set a Site in each trial\'s Details.</div>') +
+    (multiSiteDays ? '<div class="field-hint" style="margin-top:6px;">⚠ ' + multiSiteDays + ' day' + (multiSiteDays > 1 ? 's have' : ' has') + ' more than one site — move flexible tasks (assessments, activities) to cut travel.</div>' : '');
+}
+document.getElementById('week-prev').addEventListener('click', function() { weekOffsetDays -= 7; renderWeek(); });
+document.getElementById('week-next').addEventListener('click', function() { weekOffsetDays += 7; renderWeek(); });
+document.getElementById('week-hide-done').addEventListener('change', renderWeek);
+document.getElementById('go-week-btn').addEventListener('click', showWeek);
+
 function renderArchivedList() {
   const list = document.getElementById('archived-list');
   list.innerHTML = '';
@@ -2798,10 +2905,12 @@ document.getElementById('create-trial-btn').addEventListener('click', function()
   const targetPestKey = document.getElementById('nt-target-pest').value;
   const targetPestOther = document.getElementById('nt-target-pest-other').value;
   const trial = makeTrial(selectedCropKey, variety, trialType, targetPestKey, targetPestOther);
+  trial.details.site = document.getElementById('nt-site').value.trim();
   if (selectedCropKey === 'corn') trial.details.cornType = document.getElementById('nt-corn-type').value || 'field';
   state.trials.push(trial);
   saveState();
   document.getElementById('nt-variety').value = '';
+  document.getElementById('nt-site').value = '';
   document.getElementById('nt-trial').value = '';
   selectedCropKey = 'rice';
   showTrial(trial.id);
@@ -3243,6 +3352,8 @@ function renderDetails() {
   dTotalArea.value = t.details.totalAreaSqm || '';
   dPlotSize.value = t.details.plotSizeSqm || '';
   riceRateCard.style.display = 'none'; // rice fertilizer is now an editable Crop Program (Home → Crop Programs → Rice)
+  document.getElementById('d-site').value = t.details.site || '';
+  refreshSiteList();
   document.getElementById('d-corn-type-field').style.display = t.details.cropKey === 'corn' ? 'block' : 'none';
   document.getElementById('d-corn-type').value = t.details.cornType === 'sweet' ? 'sweet' : 'field';
 
@@ -3288,6 +3399,16 @@ function wireDistanceDropdown(selectEl, otherInputEl, stateKey) {
 wireDistanceDropdown(dPlantingDistanceRice, dPlantingDistanceRiceOther, 'plantingDistance');
 wireDistanceDropdown(dPlantingDistancePlant, dPlantingDistancePlantOther, 'plantingDistancePlant');
 wireDistanceDropdown(dPlantingDistanceRow, dPlantingDistanceRowOther, 'plantingDistanceRow');
+function refreshSiteList() {
+  const sites = ['Masaya', 'Dayap'];
+  state.trials.forEach(function(t) { const x = (t.details.site || '').trim(); if (x && sites.indexOf(x) === -1) sites.push(x); });
+  document.getElementById('site-list').innerHTML = sites.map(function(x) { return '<option value="' + escHtml(x) + '"></option>'; }).join('');
+}
+document.getElementById('d-site').addEventListener('change', function() {
+  const t = currentTrial(); if (!t) return;
+  t.details.site = this.value.trim();
+  saveState(); refreshSiteList();
+});
 document.getElementById('d-corn-type').addEventListener('change', function() {
   const t = currentTrial(); if (!t) return;
   t.details.cornType = this.value;
@@ -4296,48 +4417,64 @@ function findProductByName(name) {
   return null;
 }
 
-function computeTotalUsageSummary(t) {
-  const totalAreaSqm = parseFloat(t.details.totalAreaSqm) || 0;
-  const totalAreaHa = totalAreaSqm / 10000;
+// Amount of product needed for ONE application of one schedule item. Returns { amount, unit, tanks, tankSizeL } or { reason }.
+function computeItemAmount(t, title, noteText) {
+  const totalAreaHa = (parseFloat(t.details.totalAreaSqm) || 0) / 10000;
   const hillsCount = parseFloat(t.details.numberOfHills) || 0;
+  const parsed = extractRateNumbers(noteText);
+  if (!parsed) return { reason: 'Rate not in a recognizable format (need "X/ha", "X/hill", or a computed total area value)' };
+  let amount = null;
+  let unit = parsed.unit;
+  let tanks = null, tankSizeL = null;
+  if (parsed.mode === 'totalArea') {
+    amount = parsed.amount;
+  } else if (parsed.mode === 'perHaViaTank') {
+    if (totalAreaHa <= 0) return { reason: 'Set Total Area (sqm) in Details to compute this' };
+    const sprayVolumeL = parsed.sprayVolumeUnit === 'l' ? parsed.sprayVolumePerHa : parsed.sprayVolumePerHa / 1000;
+    const totalSprayVolumeL = sprayVolumeL * totalAreaHa;
+    tanks = totalSprayVolumeL / parsed.tankSizeL;
+    tankSizeL = parsed.tankSizeL;
+    amount = tanks * parsed.productPerTank;
+    unit = parsed.productUnit;
+  } else if (parsed.mode === 'perHa') {
+    if (totalAreaHa <= 0) return { reason: 'Set Total Area (sqm) in Details to compute this' };
+    amount = parsed.amount * totalAreaHa;
+    if (unit === 'sack') {
+      const product = findProductByName(title);
+      let kgPerSack = 50;
+      if (product && product.packageSize && product.packageUnit) {
+        const pu = product.packageUnit.toLowerCase();
+        if (pu === 'kg') kgPerSack = product.packageSize;
+        else if (pu === 'g') kgPerSack = product.packageSize / 1000;
+      }
+      amount = amount * kgPerSack;
+      unit = 'kg';
+    }
+  } else if (parsed.mode === 'perHill') {
+    if (hillsCount <= 0) return { reason: 'Set Number of Hills in Details to compute this' };
+    amount = parsed.amount * hillsCount;
+  }
+  return { amount: amount, unit: unit, tanks: tanks, tankSizeL: tankSizeL };
+}
+function formatItemAmount(r) {
+  if (!r || r.reason || r.amount == null) return '';
+  let a = r.amount, u = r.unit;
+  if (u === 'g' && a >= 1000) { a /= 1000; u = 'kg'; }
+  if (u === 'ml' && a >= 1000) { a /= 1000; u = 'L'; }
+  if (u === 'l') u = 'L';
+  let txt = round(a, 2) + ' ' + u;
+  if (r.tanks != null) txt += ' · ' + round(r.tanks, 1) + ' tank' + (round(r.tanks, 1) === 1 ? '' : 's') + ' of ' + r.tankSizeL + ' L';
+  return txt;
+}
 
+function computeTotalUsageSummary(t) {
   const groups = {}; // title -> { amounts per unit, unresolved: bool }
 
   function addOccurrence(title, noteText) {
     if (!groups[title]) groups[title] = { amounts: {}, unresolved: false, unresolvedReason: '' };
-    const parsed = extractRateNumbers(noteText);
-    if (!parsed) { groups[title].unresolved = true; groups[title].unresolvedReason = 'Rate not in a recognizable format (need "X/ha", "X/hill", or a computed total area value)'; return; }
-    let amount = null;
-    let unit = parsed.unit;
-    if (parsed.mode === 'totalArea') {
-      amount = parsed.amount;
-    } else if (parsed.mode === 'perHaViaTank') {
-      if (totalAreaHa <= 0) { groups[title].unresolved = true; groups[title].unresolvedReason = 'Set Total Area (sqm) in Details to compute this'; return; }
-      // Spray volume needed for the whole area, in liters
-      const sprayVolumeL = parsed.sprayVolumeUnit === 'l' ? parsed.sprayVolumePerHa : parsed.sprayVolumePerHa / 1000;
-      const totalSprayVolumeL = sprayVolumeL * totalAreaHa;
-      const tanksNeeded = totalSprayVolumeL / parsed.tankSizeL;
-      amount = tanksNeeded * parsed.productPerTank;
-      unit = parsed.productUnit;
-    } else if (parsed.mode === 'perHa') {
-      if (totalAreaHa <= 0) { groups[title].unresolved = true; groups[title].unresolvedReason = 'Set Total Area (sqm) in Details to compute this'; return; }
-      amount = parsed.amount * totalAreaHa;
-      if (unit === 'sack') {
-        const product = findProductByName(title);
-        let kgPerSack = 50;
-        if (product && product.packageSize && product.packageUnit) {
-          const pu = product.packageUnit.toLowerCase();
-          if (pu === 'kg') kgPerSack = product.packageSize;
-          else if (pu === 'g') kgPerSack = product.packageSize / 1000;
-        }
-        amount = amount * kgPerSack;
-        unit = 'kg';
-      }
-    } else if (parsed.mode === 'perHill') {
-      if (hillsCount <= 0) { groups[title].unresolved = true; groups[title].unresolvedReason = 'Set Number of Hills in Details to compute this'; return; }
-      amount = parsed.amount * hillsCount;
-    }
-    groups[title].amounts[unit] = (groups[title].amounts[unit] || 0) + amount;
+    const r = computeItemAmount(t, title, noteText);
+    if (r.reason) { groups[title].unresolved = true; groups[title].unresolvedReason = r.reason; return; }
+    groups[title].amounts[r.unit] = (groups[title].amounts[r.unit] || 0) + r.amount;
   }
 
   computePlannedItems(t).forEach(function(ev) { addOccurrence(ev.title, ev.note); });
@@ -4589,7 +4726,9 @@ function collectTrialEvents(t) {
         title: ev.title + (ms.productUsed ? ' — ' + ms.productUsed.name : '') + (ms.actualDate ? ' (actual)' : ' (planned)'),
         note: ev.dat + ' DAT planned — ' + ev.note,
         type: ev.type,
-        checked: ms.done
+        checked: ms.done,
+        rateTitle: ev.title,
+        rateNote: ev.note
       });
     });
   }
@@ -4599,7 +4738,9 @@ function collectTrialEvents(t) {
       title: c.title + ' (added)',
       note: c.notes || 'Manually added item',
       type: c.type,
-      checked: c.done
+      checked: c.done,
+      rateTitle: c.title,
+      rateNote: c.notes || ''
     });
   });
   t.applications.forEach(function(app) {
