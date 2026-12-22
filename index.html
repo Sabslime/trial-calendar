@@ -322,6 +322,23 @@
   [data-theme="dark"] .tab-btn.active { background:#2e5e2e; color:#fff; border-color:#2e5e2e; }
   [data-theme="dark"] .card, [data-theme="dark"] .trial-card, [data-theme="dark"] .maint-group { border-radius:18px; }
 
+  .spray-stepper { display:flex; align-items:center; gap:10px; }
+  .spray-stepper button { width:42px; height:42px; border-radius:13px; border:1.5px solid #dbe3dd; background:#fff; font-size:1.5em; line-height:1; color:#1a5236; cursor:pointer; padding:0; }
+  .spray-stepper span { font-size:1.9em; font-weight:800; color:#1a5236; min-width:28px; text-align:center; }
+  .assess-grid-scroll { overflow-x:auto; margin-top:6px; }
+  .assess-grid { width:100%; border-collapse:collapse; box-shadow:none !important; border:none !important; background:transparent !important; }
+  .assess-grid th, .assess-grid td { text-align:center; padding:7px 3px; font-size:0.8em; border-bottom:1px solid #e6ebe7; background:transparent; color:inherit; text-transform:none; letter-spacing:0; }
+  html:not([data-theme="dark"]) .assess-grid th, [data-theme="dark"] .assess-grid th { background:transparent; color:#5a6b62; font-weight:700; }
+  [data-theme="dark"] .assess-grid th { color:#a7b09e; }
+  .assess-grid th:first-child, .assess-grid td:first-child { text-align:left; font-weight:700; padding-left:4px; }
+  .assess-grid tr.all-row td { background:#e4f2ea; }
+  .assess-grid input[type=checkbox] { width:22px; height:22px; accent-color:#1a5236; margin:0; }
+  .assess-grid .grid-date { position:relative; display:inline-block; font-size:0.95em; color:#1a5236; font-variant-numeric:tabular-nums; border-bottom:1px dashed #9bb; }
+  .assess-grid .grid-date input { position:absolute; inset:0; opacity:0; width:100%; height:100%; }
+  [data-theme="dark"] .spray-stepper button { background:#20261a; border-color:#3a4530; color:#9fd3b0; }
+  [data-theme="dark"] .spray-stepper span { color:#9fd3b0; }
+  [data-theme="dark"] .assess-grid th, [data-theme="dark"] .assess-grid td { border-bottom-color:#2f3a27; }
+  [data-theme="dark"] .assess-grid tr.all-row td { background:#233322; }
   /* ===== Night Mode ===== */
   [data-theme="dark"] body { background:#12160f; color:#dde3d6; }
   [data-theme="dark"] .header { background:#12160f; }
@@ -403,6 +420,7 @@
     <div class="home-nav-btn" id="go-reminders-btn">Reminders</div>
     <div class="home-nav-btn" id="go-archived-btn">Archived</div>
     <div class="home-nav-btn" id="go-settings-btn">Settings</div>
+    <div class="home-nav-btn" id="go-calc-btn" style="grid-column: span 3;">🧮 Pesticide Calculator</div>
     <div class="home-nav-btn" id="go-week-btn" style="grid-column: span 3;">📅 This Week — by site</div>
     <div class="home-nav-btn" id="go-pests-btn" style="grid-column: span 3;">🐛 Pest Database</div>
   </div>
@@ -618,6 +636,71 @@
 
 <datalist id="pest-name-list"></datalist>
 <datalist id="site-list"></datalist>
+<div id="view-calc" class="home-wrap" style="display:none;">
+  <div class="card">
+    <div class="section-label" style="margin-top:0;">1 · Crop &amp; rate</div>
+    <div class="field"><label for="calc-crop">Crop</label><select id="calc-crop"></select></div>
+    <div class="field"><label for="calc-product">Load from Rate Reference (optional)</label>
+      <select id="calc-product"><option value="">— Enter manually —</option></select>
+      <select id="calc-rate-pick" style="display:none; margin-top:8px;"></select>
+    </div>
+    <div class="field"><label for="calc-mode">Rate is given as</label>
+      <select id="calc-mode">
+        <option value="tank">Formulated product per tank (e.g. 30 ml per 16 L)</option>
+        <option value="ha">Formulated product per hectare</option>
+        <option value="ai">Active ingredient per hectare (g a.i./ha)</option>
+        <option value="liter">Formulated product per liter of water</option>
+        <option value="pct">% product concentration in the mix</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:8px; align-items:flex-end;">
+      <div class="field" style="flex:1; margin-bottom:0;"><label for="calc-amount">Amount</label><input type="number" id="calc-amount" step="any" min="0" placeholder="30"></div>
+      <div class="field" style="flex:1; margin-bottom:0;"><label for="calc-unit">Unit</label><select id="calc-unit"><option>ml</option><option>g</option><option>L</option><option>kg</option></select></div>
+      <div class="field" id="calc-tank-wrap" style="flex:1; margin-bottom:0;"><label for="calc-tank">per tank (L)</label><input type="number" id="calc-tank" step="any" min="0.1" value="16"></div>
+    </div>
+    <div class="field-hint" id="calc-mode-hint" style="margin-top:6px;"></div>
+    <div class="field" style="margin:14px 0 0;">
+      <label>Product's active ingredient content <span id="calc-ai-need" style="color:#a3441d; font-weight:400;"></span></label>
+      <select id="calc-ai-pick" style="display:none; margin-bottom:8px;"></select>
+      <div style="display:flex; gap:8px;">
+        <input type="number" id="calc-ai-amt" step="any" min="0" placeholder="e.g. 200" style="flex:1;">
+        <select id="calc-ai-unit" style="flex:1.4;">
+          <option value="g/L">g/L (liquid)</option>
+          <option value="g/kg">g/kg (solid)</option>
+          <option value="%wv">% w/v (g per 100 mL)</option>
+          <option value="%ww">% w/w (g per 100 g)</option>
+        </select>
+      </div>
+      <div class="field-hint">Needed to convert between g a.i. and formulated product. Fills in automatically from Rate Reference.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-label" style="margin-top:0;">2 · Spray volume</div>
+    <div class="chips-row" id="calc-vol-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
+    <div class="field" style="margin-bottom:0;"><label for="calc-volume">Spray volume (L/ha)</label><input type="number" id="calc-volume" step="any" min="1" value="400"></div>
+    <div class="field-hint">Your convention: early 300 · vegetative 400 · reproductive 500 · rice ≈ 160 (10 tanks of 16 L per ha).</div>
+  </div>
+  <div class="card">
+    <div class="section-label" style="margin-top:0;">3 · Area</div>
+    <div class="field"><label for="calc-trial">Load from a trial (optional)</label><select id="calc-trial"><option value="">— None —</option></select></div>
+    <div class="field"><label for="calc-area-mode">Area basis</label>
+      <select id="calc-area-mode"><option value="plots">Plot size × number of plots</option><option value="total">Total area (sqm)</option></select></div>
+    <div id="calc-plots-wrap" style="display:flex; gap:8px;">
+      <div class="field" style="flex:1; margin-bottom:0;"><label for="calc-plot">Plot size (sqm)</label><input type="number" id="calc-plot" step="any" min="0" placeholder="e.g. 20"></div>
+      <div class="field" style="flex:1; margin-bottom:0;"><label for="calc-nplots">No. of plots</label><input type="number" id="calc-nplots" min="1" value="4"></div>
+    </div>
+    <div class="field" id="calc-total-wrap" style="display:none; margin-bottom:0;"><label for="calc-total">Total area (sqm)</label><input type="number" id="calc-total" step="any" min="0" placeholder="e.g. 400"></div>
+    <div class="field" style="margin:10px 0 0;"><label for="calc-over">Overage (%)</label><input type="number" id="calc-over" min="0" step="any" value="10"></div>
+  </div>
+  <div class="card" id="calc-result" style="border:2px solid #e4f2ea;"></div>
+  <div class="card" id="calc-save-card">
+    <div class="field"><label for="calc-save-name">Save as (optional name)</label><input type="text" id="calc-save-name" placeholder="e.g. Marshal – BPH – 4 plots"></div>
+    <button class="add-btn" id="calc-save-btn" style="margin-top:0;">💾 Save calculation</button>
+    <button class="add-btn secondary" id="calc-update-btn" style="display:none;"></button>
+  </div>
+  <div class="section-label">Saved calculations</div>
+  <div id="calc-saved"></div>
+</div>
 <div id="view-week" class="home-wrap" style="display:none;">
   <div class="cal-nav">
     <button id="week-prev">‹</button>
@@ -851,10 +934,14 @@
 
   <div class="panel" id="panel-application">
     <div class="section-label" style="margin-top:0;">💧 Applications</div>
-    <div class="card">
-      <div class="section-label" style="margin-top:0;">Application Settings</div>
-      <div class="field">
-        <label for="app-interval-select">Interval between applications (days)</label>
+    <div class="card" id="spray-grid-card">
+      <div class="section-label" style="margin-top:0;">Sprays &amp; assessments</div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div><b>Number of sprays</b><div class="field-hint" style="margin-top:2px;">Add or remove sprays; later dates follow the interval.</div></div>
+        <div class="spray-stepper"><button type="button" id="spray-minus" aria-label="Fewer sprays">−</button><span id="spray-count">1</span><button type="button" id="spray-plus" aria-label="More sprays">+</button></div>
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label for="app-interval-select">Interval between sprays (days)</label>
         <select id="app-interval-select">
           <option value="7">7 days</option>
           <option value="10">10 days</option>
@@ -862,22 +949,13 @@
           <option value="__custom__">Custom</option>
         </select>
         <input type="number" id="app-interval-custom" min="1" placeholder="e.g. 21" style="display:none; margin-top:8px;">
-        <div class="field-hint">Used to auto-fill the date when you add the next application.</div>
       </div>
-      <div class="field">
-        <label>Assessment Days (after each application)</label>
-        <div id="assessment-days-checklist" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;"></div>
-        <div style="display:flex; gap:8px; margin-top:10px;">
-          <input type="number" id="assessment-day-custom" min="1" placeholder="Add custom day" style="flex:1;">
-          <button class="add-btn secondary" id="add-assessment-day-btn" type="button" style="margin-top:0; width:auto; padding:9px 14px;">+ Add</button>
-        </div>
-        <div class="field-hint">Choose which day(s) after application to assess — e.g. 1, 3, 7, 10, 14 DAA/DAB/DAC.</div>
+      <div class="assess-grid-scroll"><table class="assess-grid" id="assess-grid"></table></div>
+      <div class="field-hint">Top row sets every spray at once. Tap any box to make one spray different. <b>Pre</b> = count before spraying. Tap a date to change it.</div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <input type="number" id="assess-col-custom" min="1" placeholder="Add a custom day column (e.g. 21)" style="flex:1;">
+        <button class="add-btn secondary" id="add-assess-col-btn" type="button" style="margin-top:0; width:auto; padding:9px 14px;">+ Add</button>
       </div>
-    </div>
-
-    <div class="card">
-      <div id="app-blocks"></div>
-      <button class="add-btn" id="add-app-btn">+ Add Application</button>
     </div>
 
     <div class="section-label" style="margin-top:22px;">📋 Other Activities</div>
@@ -999,7 +1077,7 @@
 </div>
 
 <script>
-const APP_VERSION = '8.6';
+const APP_VERSION = '9.0';
 const STORAGE_KEY = 'trial-calendar-state-v3';
 
 // ---- Supabase cloud sync ----
@@ -1051,7 +1129,8 @@ function collectAllLocalData() {
     presets: presets,
     extReminders: extReminders,
     cropPrograms: cropPrograms,
-    pestLibrary: pestLibrary
+    pestLibrary: pestLibrary,
+    calcSaves: calcSaves
   };
 }
 function applyAllLocalData(data) {
@@ -1080,6 +1159,11 @@ function applyAllLocalData(data) {
     cropPrograms = data.cropPrograms;
     ensureCropProgramDefaults();
     saveCropPrograms();
+  }
+  if (Array.isArray(data.calcSaves)) {
+    calcSaves = data.calcSaves;
+    saveCalcSaves();
+    if (typeof viewCalc !== 'undefined' && viewCalc.style.display === 'block') renderCalcSaves();
   }
   if (Array.isArray(data.pestLibrary) && data.pestLibrary.length) {
     pestLibrary = data.pestLibrary;
@@ -1881,6 +1965,7 @@ const viewCropProgramEditor = document.getElementById('view-crop-program-editor'
 const viewReminders = document.getElementById('view-reminders');
 const viewPests = document.getElementById('view-pests');
 const viewWeek = document.getElementById('view-week');
+const viewCalc = document.getElementById('view-calc');
 const viewArchived = document.getElementById('view-archived');
 const viewTrial = document.getElementById('view-trial');
 const viewSettings = document.getElementById('view-settings');
@@ -1902,6 +1987,7 @@ function hideAllViews() {
   viewReminders.style.display = 'none';
   viewPests.style.display = 'none';
   viewWeek.style.display = 'none';
+  viewCalc.style.display = 'none';
   viewArchived.style.display = 'none';
   viewSettings.style.display = 'none';
   viewAuth.style.display = 'none';
@@ -2751,6 +2837,298 @@ function renderHomeCalDaySummary(events, dateObj) {
   });
 }
 
+// ---- Pesticide Calculator ----
+const calcEl = function(id) { return document.getElementById(id); };
+let calcActiveProduct = null;
+let calcLast = null;
+let calcEditingId = null;
+const CALC_SAVE_KEY = 'trial-calendar-calc-saves-v1';
+let calcSaves = [];
+function loadCalcSaves() { try { const r = localStorage.getItem(CALC_SAVE_KEY); if (r) { const a = JSON.parse(r); if (Array.isArray(a)) calcSaves = a.filter(function(x) { return x && x.id && x.inputs; }); } } catch (e) { } }
+function saveCalcSaves() { try { localStorage.setItem(CALC_SAVE_KEY, JSON.stringify(calcSaves)); } catch (e) { } if (!isApplyingRemote) queueCloudSync(); }
+loadCalcSaves();
+function showCalc() {
+  hideAllViews();
+  viewCalc.style.display = 'block';
+  backBtn.style.display = 'inline-block';
+  appTitle.textContent = '🧮 Pesticide Calculator';
+  headerSub.textContent = 'Product & water for any plot size';
+  // product list from Rate Reference (pesticides only)
+  const sel = calcEl('calc-product');
+  let html = '<option value="">— Enter manually —</option>';
+  ['insecticide', 'fungicide', 'herbicide'].forEach(function(cat) {
+    const items = (rateLibrary[cat] || []).slice().sort(function(a, b) { return a.name.localeCompare(b.name); });
+    if (items.length) html += '<optgroup label="' + cat.charAt(0).toUpperCase() + cat.slice(1) + '">' + items.map(function(x) { return '<option value="' + cat + '|' + x.id + '">' + escHtml(x.name) + '</option>'; }).join('') + '</optgroup>';
+  });
+  sel.innerHTML = html;
+  calcEl('calc-rate-pick').style.display = 'none';
+  calcEl('calc-ai-pick').style.display = 'none';
+  calcActiveProduct = null;
+  calcEl('calc-trial').innerHTML = '<option value="">— None —</option>' + state.trials.filter(function(t) { return !t.archived; }).map(function(t) { return '<option value="' + t.id + '">' + escHtml(displayTitle(t)) + '</option>'; }).join('');
+  calcEl('calc-vol-chips').innerHTML = [['Rice 160', 160], ['Early 300', 300], ['Veg 400', 400], ['Repro 500', 500]].map(function(c) { return '<button type="button" class="add-btn secondary" data-v="' + c[1] + '" style="width:auto; margin:0; padding:7px 12px; font-size:0.82em;">' + c[0] + '</button>'; }).join('');
+  calcEl('calc-vol-chips').querySelectorAll('button').forEach(function(b) { b.addEventListener('click', function() { calcEl('calc-volume').value = b.dataset.v; renderCalc(); }); });
+  calcEl('calc-crop').innerHTML = '<option value="">— No crop —</option>' + CROPS.map(function(c) { return '<option value="' + c.key + '">' + c.emoji + ' ' + c.label + '</option>'; }).join('');
+  calcEditingId = null;
+  calcEl('calc-update-btn').style.display = 'none';
+  calcEl('calc-save-name').value = '';
+  updateCalcModeUi();
+  renderCalc();
+  renderCalcSaves();
+}
+function updateCalcModeUi() {
+  const mode = calcEl('calc-mode').value;
+  calcEl('calc-tank-wrap').style.display = mode === 'tank' ? 'block' : 'none';
+  const unitSel = calcEl('calc-unit');
+  const unitField = unitSel.parentElement;
+  unitField.style.display = mode === 'ai' ? 'none' : 'block';
+  const wanted = mode === 'pct' ? ['ml', 'g'] : (mode === 'ha' ? ['g', 'kg', 'ml', 'L'] : ['ml', 'g', 'L', 'kg']);
+  const cur = unitSel.value;
+  unitSel.innerHTML = wanted.map(function(u) { return '<option>' + u + '</option>'; }).join('');
+  if (wanted.indexOf(cur) !== -1) unitSel.value = cur;
+  calcEl('calc-amount').previousElementSibling.textContent = mode === 'ai' ? 'g a.i. per ha' : 'Amount';
+  calcEl('calc-mode-hint').textContent = mode === 'ai' ? 'Dose of the active ingredient only — the formulated product is worked out from the content below.' : (mode === 'pct' ? '1% = 10 ml (or g) per liter of water.' : (mode === 'ha' ? 'Formulated product per hectare — the water amount only sets how dilute it is.' : (mode === 'tank' ? 'Formulated product per full tank of water.' : 'Formulated product per liter of spray solution.')));
+}
+function calcQty(amount, unit) {
+  let a = amount, u = unit;
+  if (u === 'g' && a >= 1000) { a /= 1000; u = 'kg'; }
+  if (u === 'ml' && a >= 1000) { a /= 1000; u = 'L'; }
+  if (u === 'kg' && a < 1) { a *= 1000; u = 'g'; }
+  if (u === 'L' && a < 1) { a *= 1000; u = 'ml'; }
+  return (a >= 100 ? round(a, 1) : (a >= 1 ? round(a, 2) : round(a, 3))) + ' ' + u;
+}
+// grams of a.i. per ONE base unit (g or ml) of formulated product, plus which base unit that product is measured in
+function calcAiFactor() {
+  const c = parseFloat(calcEl('calc-ai-amt').value);
+  if (!(c > 0)) return null;
+  const u = calcEl('calc-ai-unit').value;
+  if (u === 'g/L') return { gPerBase: c / 1000, base: 'ml' };
+  if (u === 'g/kg') return { gPerBase: c / 1000, base: 'g' };
+  if (u === '%wv') return { gPerBase: c / 100, base: 'ml' };
+  return { gPerBase: c / 100, base: 'g' };
+}
+function calcToBase(amount, unit) {
+  if (unit === 'kg') return { v: amount * 1000, base: 'g' };
+  if (unit === 'L') return { v: amount * 1000, base: 'ml' };
+  return { v: amount, base: unit };
+}
+function renderCalc() {
+  const out = calcEl('calc-result');
+  const mode = calcEl('calc-mode').value;
+  const amount = parseFloat(calcEl('calc-amount').value);
+  const unit = calcEl('calc-unit').value;
+  const tankL = parseFloat(calcEl('calc-tank').value) || 16;
+  const vol = parseFloat(calcEl('calc-volume').value);
+  const over = (parseFloat(calcEl('calc-over').value) || 0) / 100;
+  const areaMode = calcEl('calc-area-mode').value;
+  calcEl('calc-plots-wrap').style.display = areaMode === 'plots' ? 'flex' : 'none';
+  calcEl('calc-total-wrap').style.display = areaMode === 'total' ? 'block' : 'none';
+  const plotSqm = parseFloat(calcEl('calc-plot').value) || 0;
+  const nPlots = parseInt(calcEl('calc-nplots').value, 10) || 0;
+  const totalSqm = areaMode === 'plots' ? plotSqm * nPlots : (parseFloat(calcEl('calc-total').value) || 0);
+  const af = calcAiFactor();
+  calcEl('calc-ai-need').textContent = (mode === 'ai' && !af) ? '— required for this option' : '';
+  calcLast = null;
+  if (!(amount > 0) || !(vol > 0) || !(totalSqm > 0)) {
+    out.innerHTML = '<div class="empty-state" style="padding:14px 6px;">Enter the rate, spray volume and area to see the result.</div>';
+    return;
+  }
+  if (mode === 'ai' && !af) {
+    out.innerHTML = '<div class="empty-state" style="padding:14px 6px;">Enter the product\'s active ingredient content above to convert g a.i./ha into formulated product.</div>';
+    return;
+  }
+  // canonical values, in base units (g or ml): product per ha, and product per liter of spray solution
+  let perHa, conc, base;
+  if (mode === 'ai') {
+    base = af.base; perHa = amount / af.gPerBase; conc = perHa / vol;
+  } else {
+    const b = calcToBase(amount, unit); base = b.base;
+    if (mode === 'tank') { conc = b.v / tankL; perHa = conc * vol; }
+    else if (mode === 'liter') { conc = b.v; perHa = conc * vol; }
+    else if (mode === 'pct') { conc = b.v * 10; perHa = conc * vol; }
+    else { perHa = b.v; conc = perHa / vol; }
+  }
+  const aiOk = !!af && af.base === base;           // a.i. content only converts when product units match (ml vs g)
+  const areaHa = totalSqm / 10000;
+  const k = 1 + over;
+  const waterL = vol * areaHa * k;
+  const productTotal = perHa * areaHa * k;
+  const perTank = conc * tankL;
+  const tanks = waterL / tankL;
+  const perPlotArea = areaMode === 'plots' ? plotSqm / 10000 : areaHa;
+  const perPlotLabel = areaMode === 'plots' ? 'Per plot (' + plotSqm + ' sqm)' : 'Whole area';
+  const perPlotProduct = perHa * perPlotArea, perPlotWater = vol * perPlotArea;
+  calcLast = { perHa: perHa, base: base, productTotal: productTotal, waterL: waterL, totalSqm: totalSqm, aiPerHa: aiOk ? perHa * af.gPerBase : null };
+  function row(label, val, strong) { return '<div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #e6ebe7;' + (strong ? 'font-weight:800; font-size:1.05em;' : '') + '"><span>' + label + '</span><span style="text-align:right; color:#1a5236; font-weight:700;">' + val + '</span></div>'; }
+  let h = '<div class="section-label" style="margin-top:0;">Result</div>';
+  h += row('Total area', round(totalSqm, 2) + ' sqm (' + round(areaHa, 4) + ' ha)');
+  h += row('Formulated product to prepare <span style="font-weight:400;font-size:0.8em;">(incl. ' + round(over * 100, 1) + '% overage)</span>', calcQty(productTotal, base), true);
+  h += row('Water to prepare', round(waterL, 2) + ' L', true);
+  h += row('Tanks of ' + tankL + ' L', round(tanks, 2) + ' (' + Math.ceil(tanks - 1e-9) + ' to fill)');
+  h += row('Add per full ' + tankL + ' L tank', calcQty(perTank, base));
+  h += row('Mix strength', calcQty(conc, base) + ' per L');
+  h += row(perPlotLabel + ' — product', calcQty(perPlotProduct, base));
+  h += row(perPlotLabel + ' — water', round(perPlotWater, 3) + ' L (' + round(perPlotWater * 1000, 0) + ' mL)');
+  h += row('Formulated product per hectare', calcQty(perHa, base));
+  if (aiOk) {
+    const g = af.gPerBase;
+    h += '<div class="section-label" style="margin:14px 0 2px;">🧬 Active ingredient</div>';
+    h += row('Per hectare', calcQty(perHa * g, 'g') + ' a.i./ha', true);
+    h += row('Per full ' + tankL + ' L tank', calcQty(perTank * g, 'g') + ' a.i.');
+    h += row(perPlotLabel, calcQty(perPlotProduct * g, 'g') + ' a.i.');
+    h += row('Total to apply (incl. ' + round(over * 100, 1) + '% overage)', calcQty(productTotal * g, 'g') + ' a.i.');
+    h += row('In the spray solution', round(conc * g, 3) + ' g a.i. per L (' + round(conc * g * 1000, 0) + ' ppm)');
+  } else if (!af) {
+    h += '<div class="field-hint" style="padding-top:8px;">Add the a.i. content above to also see grams of active ingredient.</div>';
+  } else {
+    h += '<div class="field-hint" style="padding-top:8px; color:#a3441d;">The a.i. content is per ' + (af.base === 'ml' ? 'mL (liquid)' : 'g (solid)') + ' but the product amount is in ' + (base === 'ml' ? 'mL' : 'g') + ' — change the content unit or the product unit to see a.i.</div>';
+  }
+  out.innerHTML = h;
+}
+function calcInputsSnapshot() {
+  const g = function(id) { return calcEl(id).value; };
+  return { mode: g('calc-mode'), amount: g('calc-amount'), unit: g('calc-unit'), tank: g('calc-tank'), volume: g('calc-volume'),
+    areaMode: g('calc-area-mode'), plot: g('calc-plot'), nplots: g('calc-nplots'), total: g('calc-total'), over: g('calc-over'),
+    aiAmt: g('calc-ai-amt'), aiUnit: g('calc-ai-unit'),
+    productName: calcEl('calc-product').selectedIndex > 0 ? calcEl('calc-product').options[calcEl('calc-product').selectedIndex].textContent : '' };
+}
+function calcSummaryText(inp) {
+  const modeTxt = { tank: inp.amount + ' ' + inp.unit + ' / ' + inp.tank + ' L tank', ha: inp.amount + ' ' + inp.unit + '/ha', ai: inp.amount + ' g a.i./ha', liter: inp.amount + ' ' + inp.unit + '/L', pct: inp.amount + '% ' + inp.unit }[inp.mode] || '';
+  const area = inp.areaMode === 'plots' ? inp.nplots + ' × ' + inp.plot + ' sqm' : inp.total + ' sqm';
+  return modeTxt + ' · ' + inp.volume + ' L/ha · ' + area;
+}
+function saveCurrentCalc(asNew) {
+  if (!calcLast) { alert('Enter the rate, spray volume and area first.'); return; }
+  const inp = calcInputsSnapshot();
+  const typed = calcEl('calc-save-name').value.trim();
+  const name = typed || ((inp.productName ? inp.productName + ' — ' : '') + calcSummaryText(inp));
+  const res = { product: calcQty(calcLast.productTotal, calcLast.base), water: round(calcLast.waterL, 2) + ' L', ai: calcLast.aiPerHa != null ? calcQty(calcLast.aiPerHa, 'g') + ' a.i./ha' : '' };
+  const rec = { name: name, crop: calcEl('calc-crop').value, inputs: inp, result: res, savedAt: new Date().toISOString() };
+  const existing = !asNew && calcEditingId ? calcSaves.find(function(x) { return x.id === calcEditingId; }) : null;
+  if (existing) Object.assign(existing, rec);
+  else { rec.id = 'c' + Date.now(); calcSaves.push(rec); calcEditingId = null; }
+  saveCalcSaves();
+  calcEl('calc-save-name').value = '';
+  calcEl('calc-update-btn').style.display = 'none'; calcEditingId = null;
+  renderCalcSaves();
+}
+function renderCalcSaves() {
+  const box = calcEl('calc-saved');
+  if (!calcSaves.length) { box.innerHTML = '<div class="empty-state">Nothing saved yet. Save a calculation above and it will be listed here, grouped by crop.</div>'; return; }
+  const groups = {};
+  calcSaves.slice().sort(function(a, b) { return (b.savedAt || '').localeCompare(a.savedAt || ''); }).forEach(function(x) { (groups[x.crop || ''] = groups[x.crop || ''] || []).push(x); });
+  const order = CROPS.map(function(c) { return c.key; }).concat(['']);
+  box.innerHTML = order.filter(function(k) { return groups[k]; }).map(function(k) {
+    const meta = k ? cropMeta(k) : null;
+    return '<details class="calc-group" open><summary class="section-label" style="cursor:pointer; margin:12px 2px 6px;">' + (meta ? meta.emoji + ' ' + meta.label : '📦 No crop') + ' · ' + groups[k].length + '</summary>' +
+      groups[k].map(function(x) {
+        return '<div class="rate-entry" data-id="' + x.id + '"><div class="rate-entry-head"><div class="rate-entry-name">' + escHtml(x.name) + '</div>' +
+          '<div class="rate-entry-actions"><button class="rate-edit-btn calc-load">Load</button><button class="calc-del" style="color:#a3441d;">Delete</button></div></div>' +
+          '<div class="rate-entry-target">' + escHtml(calcSummaryText(x.inputs)) + '</div>' +
+          '<div class="rate-entry-target" style="color:#1a5236; font-weight:600;">→ ' + escHtml(x.result.product) + ' product · ' + escHtml(x.result.water) + ' water' + (x.result.ai ? ' · ' + escHtml(x.result.ai) : '') + '</div></div>';
+      }).join('') + '</details>';
+  }).join('');
+}
+function loadCalcSave(x) {
+  const i = x.inputs;
+  calcEl('calc-crop').value = x.crop || '';
+  calcEl('calc-product').value = ''; calcActiveProduct = null;
+  calcEl('calc-rate-pick').style.display = 'none'; calcEl('calc-ai-pick').style.display = 'none';
+  calcEl('calc-mode').value = i.mode; updateCalcModeUi();
+  calcEl('calc-unit').value = i.unit;
+  [['calc-amount', 'amount'], ['calc-tank', 'tank'], ['calc-volume', 'volume'], ['calc-area-mode', 'areaMode'], ['calc-plot', 'plot'], ['calc-nplots', 'nplots'], ['calc-total', 'total'], ['calc-over', 'over'], ['calc-ai-amt', 'aiAmt'], ['calc-ai-unit', 'aiUnit']].forEach(function(p) { calcEl(p[0]).value = i[p[1]]; });
+  calcEditingId = x.id;
+  calcEl('calc-save-name').value = x.name;
+  const ub = calcEl('calc-update-btn'); ub.textContent = '✏️ Update this saved calculation'; ub.style.display = 'block';
+  renderCalc();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+calcEl('calc-save-btn').addEventListener('click', function() { saveCurrentCalc(true); });
+calcEl('calc-update-btn').addEventListener('click', function() { saveCurrentCalc(false); });
+calcEl('calc-saved').addEventListener('click', function(e) {
+  const card = e.target.closest('.rate-entry'); if (!card) return;
+  const x = calcSaves.find(function(y) { return y.id === card.dataset.id; }); if (!x) return;
+  if (e.target.classList.contains('calc-load')) loadCalcSave(x);
+  else if (e.target.classList.contains('calc-del')) {
+    if (!confirm('Delete "' + x.name + '"?')) return;
+    calcSaves = calcSaves.filter(function(y) { return y.id !== x.id; });
+    if (calcEditingId === x.id) { calcEditingId = null; calcEl('calc-update-btn').style.display = 'none'; }
+    saveCalcSaves(); renderCalcSaves();
+  }
+});
+const LIQUID_FORMS = ['ec', 'sc', 'sl', 'ew', 'se', 'od', 'me', 'fs', 'cs', 'as', 'ls', 'zc', 'dc', 'ul', 'ae', 'liquid'];
+function setCalcAiFromProduct(prod, idx) {
+  const pick = calcEl('calc-ai-pick');
+  const ais = (prod.activeIngredients || []).filter(function(a) { return a && a.concentration; });
+  if (ais.length > 1) {
+    pick.innerHTML = ais.map(function(a, i) { return '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + escHtml(a.name) + ' — ' + escHtml(a.concentration) + '</option>'; }).join('');
+    pick.style.display = 'block';
+  } else pick.style.display = 'none';
+  const ai = ais[idx]; if (!ai) { calcEl('calc-ai-amt').value = ''; return; }
+  const pc = parseAiConcentration(ai.concentration);
+  let u = pc.unit;
+  if (u === '%') {
+    const f = (prod.formulation || '').toLowerCase().replace(/[^a-z]/g, '');
+    const pu = (prod.packageUnit || '').toLowerCase();
+    u = (LIQUID_FORMS.indexOf(f) !== -1 || pu === 'ml' || pu === 'l') ? '%wv' : '%ww';
+  }
+  if (['g/L', 'g/kg', '%wv', '%ww'].indexOf(u) === -1) { calcEl('calc-ai-amt').value = ''; return; }
+  calcEl('calc-ai-amt').value = pc.amount; calcEl('calc-ai-unit').value = u;
+}
+(function wireCalc() {
+  calcEl('calc-ai-pick').addEventListener('change', function() { if (calcActiveProduct) { setCalcAiFromProduct(calcActiveProduct, parseInt(calcEl('calc-ai-pick').value, 10) || 0); renderCalc(); } });
+  ['calc-amount', 'calc-unit', 'calc-tank', 'calc-volume', 'calc-plot', 'calc-nplots', 'calc-total', 'calc-over', 'calc-area-mode', 'calc-ai-amt', 'calc-ai-unit'].forEach(function(id) {
+    calcEl(id).addEventListener('input', renderCalc);
+    calcEl(id).addEventListener('change', renderCalc);
+  });
+  calcEl('calc-mode').addEventListener('change', function() { updateCalcModeUi(); renderCalc(); });
+  calcEl('calc-trial').addEventListener('change', function() {
+    const t = state.trials.find(function(x) { return x.id === calcEl('calc-trial').value; });
+    if (!t) return;
+    const plot = parseFloat(t.details.plotSizeSqm) || 0, total = parseFloat(t.details.totalAreaSqm) || 0;
+    if (plot) { calcEl('calc-area-mode').value = 'plots'; calcEl('calc-plot').value = plot; }
+    else if (total) { calcEl('calc-area-mode').value = 'total'; calcEl('calc-total').value = total; }
+    renderCalc();
+  });
+  calcEl('calc-product').addEventListener('change', function() {
+    const v = calcEl('calc-product').value, pick = calcEl('calc-rate-pick');
+    calcActiveProduct = null;
+    if (!v) { pick.style.display = 'none'; renderCalc(); return; }
+    const parts = v.split('|');
+    calcActiveProduct = (rateLibrary[parts[0]] || []).find(function(x) { return x.id === parts[1]; }) || null;
+    if (!calcActiveProduct) return;
+    setCalcAiFromProduct(calcActiveProduct, 0);
+    const opts = [];
+    (calcActiveProduct.cropRates || []).forEach(function(cr, ci) {
+      (cr.targets || []).forEach(function(tg, ti) {
+        opts.push('<option value="' + ci + '|' + ti + '">' + escHtml((cr.crop || 'Crop') + ' · ' + (tg.target || 'general') + ' — ' + [tg.tank, tg.ha].filter(Boolean).join(' · ')) + '</option>');
+      });
+    });
+    pick.innerHTML = '<option value="">— Pick a saved rate —</option>' + opts.join('');
+    pick.style.display = 'block';
+    renderCalc();
+  });
+  calcEl('calc-rate-pick').addEventListener('change', function() {
+    const v = calcEl('calc-rate-pick').value; if (!v || !calcActiveProduct) return;
+    const ij = v.split('|'); const tg = calcActiveProduct.cropRates[+ij[0]].targets[+ij[1]];
+    const cropName = (calcActiveProduct.cropRates[+ij[0]].crop || '').toLowerCase();
+    const cm = CROPS.find(function(c) { const l = c.label.toLowerCase(); return cropName === l || cropName.indexOf(l + ' ') === 0; });
+    if (cm) calcEl('calc-crop').value = cm.key;
+    const tankM = (tg.tank || '').match(/([\d.]+)\s*(kg|g|ml|liters?|li|l)\s*\/\s*([\d.]+)\s*(?:l|li|liters?)\b/i);
+    const haM = (tg.ha || '').match(/([\d.]+)\s*(kg|g|ml|liters?|li|l|sacks?)\s*\/\s*ha\b/i);
+    function nu(u) { u = u.toLowerCase(); return (u === 'l' || u === 'li' || u === 'liter' || u === 'liters') ? 'L' : u; }
+    if (tankM) {
+      calcEl('calc-mode').value = 'tank'; updateCalcModeUi();
+      calcEl('calc-amount').value = tankM[1]; calcEl('calc-unit').value = nu(tankM[2]); calcEl('calc-tank').value = tankM[3];
+      if (haM && nu(haM[2]) === 'L') calcEl('calc-volume').value = haM[1];   // "300 li/ha" is spray volume
+    } else if (haM && nu(haM[2]) !== 'L') {
+      calcEl('calc-mode').value = 'ha'; updateCalcModeUi();
+      calcEl('calc-amount').value = haM[1]; calcEl('calc-unit').value = nu(haM[2]);
+    }
+    renderCalc();
+  });
+  document.getElementById('go-calc-btn').addEventListener('click', showCalc);
+})();
+
 // ---- This Week (by site) ----
 let weekOffsetDays = 0;
 function showWeek() {
@@ -3547,9 +3925,7 @@ document.getElementById('delete-trial-btn').addEventListener('click', function()
   showHome();
 });
 
-const appBlocksEl = document.getElementById('app-blocks');
 const appBody = document.getElementById('app-body');
-const addAppBtn = document.getElementById('add-app-btn');
 
 function nextLabel(trial) {
   const used = trial.applications.map(function(a) { return a.label; });
@@ -3558,30 +3934,59 @@ function nextLabel(trial) {
   return 'X' + (trial.applications.length + 1);
 }
 
-addAppBtn.addEventListener('click', function() {
-  const t = currentTrial(); if (!t) return;
+// Each spray has its own assessment days (app.assessDays). Older sprays without one follow the trial default.
+function appAssessDays(t, app) {
+  return (Array.isArray(app.assessDays) ? app.assessDays : (t.assessmentDays || [1, 3, 7])).slice().sort(function(a, b) { return a - b; });
+}
+function assessDayLabel(n, label) { return n === 0 ? 'Pre ' + label : n + ' DA' + label; }
+function assessEventTitle(n, label) { return n === 0 ? 'Pre-spray count — before Application ' + label : 'Assessment — ' + n + ' DA' + label; }
+function assessEventNote(n, label) { return n === 0 ? 'Count before spraying Application ' + label : n + ' day(s) after Application ' + label; }
+
+function addSpray(t) {
   let nextDate = t.details.planting || todayStr();
   if (t.applications.length) {
     const lastApp = t.applications[t.applications.length - 1];
     if (lastApp.date) nextDate = addDaysToDateStr(lastApp.date, t.appIntervalDays);
   }
   t.applications.push({
-    id: 'a' + Date.now(),
+    id: 'a' + Date.now() + Math.floor(Math.random() * 1000),
     label: nextLabel(t),
     date: nextDate,
     doneApp: false,
-    assess: makeAssessObject(t.assessmentDays)
+    assessDays: (t.assessmentDays || []).slice(),
+    assess: makeAssessObject(t.assessmentDays || [])
   });
+}
+document.getElementById('spray-plus').addEventListener('click', function() {
+  const t = currentTrial(); if (!t) return;
+  if (t.applications.length >= 12) { alert('Maximum of 12 sprays.'); return; }
+  addSpray(t);
   saveState();
   renderApplication();
+  renderOverview();
+});
+document.getElementById('spray-minus').addEventListener('click', function() {
+  const t = currentTrial(); if (!t) return;
+  if (t.applications.length <= 1) { alert('A trial needs at least one spray.'); return; }
+  const last = t.applications[t.applications.length - 1];
+  const hasProgress = last.doneApp || Object.keys(last.assess || {}).some(function(k) { return last.assess[k]; });
+  if (hasProgress && !confirm('Spray ' + last.label + ' already has ticked items. Remove it anyway?')) return;
+  t.applications.pop();
+  saveState();
+  renderApplication();
+  renderOverview();
 });
 
 // ---- Application Settings: interval + assessment days ----
 const appIntervalSelect = document.getElementById('app-interval-select');
 const appIntervalCustom = document.getElementById('app-interval-custom');
-const assessmentDaysChecklist = document.getElementById('assessment-days-checklist');
-const assessmentDayCustomInput = document.getElementById('assessment-day-custom');
 
+function assessGridColumns(t) {
+  const set = {};
+  [0, 1, 3, 7, 10, 14].concat(t.assessmentDays || [], t.extraAssessCols || []).forEach(function(d) { set[d] = true; });
+  t.applications.forEach(function(a) { appAssessDays(t, a).forEach(function(d) { set[d] = true; }); });
+  return Object.keys(set).map(Number).sort(function(a, b) { return a - b; });
+}
 function renderAppSettings(t) {
   const fixedOptions = [7, 10, 14];
   if (fixedOptions.indexOf(t.appIntervalDays) !== -1) {
@@ -3592,36 +3997,57 @@ function renderAppSettings(t) {
     appIntervalCustom.style.display = 'block';
     appIntervalCustom.value = t.appIntervalDays;
   }
+  document.getElementById('spray-count').textContent = t.applications.length;
 
-  const commonDays = [1, 3, 7, 10, 14];
-  const allDays = Array.from(new Set(commonDays.concat(t.assessmentDays))).sort(function(a,b){return a-b;});
-  assessmentDaysChecklist.innerHTML = allDays.map(function(d) {
-    const checked = t.assessmentDays.indexOf(d) !== -1;
-    const isCustomExtra = commonDays.indexOf(d) === -1;
-    return '<label class="assess-day-chip"><input type="checkbox" class="assess-day-checkbox" data-day="' + d + '" ' + (checked ? 'checked' : '') + '> ' + d + ' DA' + (isCustomExtra ? '<button type="button" class="remove-chip" data-day="' + d + '">✕</button>' : '') + '</label>';
-  }).join('');
+  const cols = assessGridColumns(t);
+  const grid = document.getElementById('assess-grid');
+  let html = '<tr><th>Spray</th><th>Date</th>' + cols.map(function(d) { return '<th>' + (d === 0 ? 'Pre' : d) + '</th>'; }).join('') + '</tr>';
+  html += '<tr class="all-row"><td>All</td><td style="font-size:0.75em;color:#5a6b62;">set all</td>' + cols.map(function(d) {
+    const allOn = t.applications.length > 0 && t.applications.every(function(a) { return appAssessDays(t, a).indexOf(d) !== -1; });
+    return '<td><input type="checkbox" class="grid-all" data-day="' + d + '"' + (allOn ? ' checked' : '') + '></td>';
+  }).join('') + '</tr>';
+  t.applications.forEach(function(app) {
+    const days = appAssessDays(t, app);
+    html += '<tr><td>' + app.label + '</td><td><span class="grid-date">' + (app.date ? fmtMMDDYYYY(app.date).slice(0, 5) : 'set') +
+      '<input type="date" class="app-date" data-id="' + app.id + '" value="' + (app.date || '') + '"></span></td>' + cols.map(function(d) {
+      return '<td><input type="checkbox" class="grid-cell" data-id="' + app.id + '" data-day="' + d + '"' + (days.indexOf(d) !== -1 ? ' checked' : '') + '></td>';
+    }).join('') + '</tr>';
+  });
+  grid.innerHTML = html;
 
-  assessmentDaysChecklist.querySelectorAll('.assess-day-checkbox').forEach(function(cb) {
+  grid.querySelectorAll('.grid-all').forEach(function(cb) {
     cb.addEventListener('change', function() {
       const day = parseInt(cb.dataset.day, 10);
-      if (cb.checked) {
-        if (t.assessmentDays.indexOf(day) === -1) t.assessmentDays.push(day);
-      } else {
-        t.assessmentDays = t.assessmentDays.filter(function(d) { return d !== day; });
-      }
-      if (!t.assessmentDays.length) { t.assessmentDays = [7]; alert('At least one assessment day is required — reset to 7.'); }
-      saveState();
-      renderApplication();
+      t.applications.forEach(function(app) {
+        const cur = appAssessDays(t, app).filter(function(d) { return d !== day; });
+        if (cb.checked) cur.push(day);
+        app.assessDays = cur;
+      });
+      const def = (t.assessmentDays || []).filter(function(d) { return d !== day; });
+      if (cb.checked) def.push(day);
+      t.assessmentDays = def;
+      saveState(); renderApplication(); renderOverview();
     });
   });
-  assessmentDaysChecklist.querySelectorAll('.remove-chip').forEach(function(btn) {
-    btn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      const day = parseInt(btn.dataset.day, 10);
-      t.assessmentDays = t.assessmentDays.filter(function(d) { return d !== day; });
-      if (!t.assessmentDays.length) t.assessmentDays = [7];
-      saveState();
-      renderApplication();
+  grid.querySelectorAll('.grid-cell').forEach(function(cb) {
+    cb.addEventListener('change', function() {
+      const app = t.applications.find(function(a) { return a.id === cb.dataset.id; }); if (!app) return;
+      const day = parseInt(cb.dataset.day, 10);
+      const cur = appAssessDays(t, app).filter(function(d) { return d !== day; });
+      if (cb.checked) cur.push(day);
+      app.assessDays = cur;
+      saveState(); renderApplication(); renderOverview();
+    });
+  });
+  grid.querySelectorAll('.app-date').forEach(function(inp) {
+    inp.addEventListener('change', function(e) {
+      const idx = t.applications.findIndex(function(a) { return a.id === e.target.dataset.id; });
+      if (idx === -1 || !e.target.value) return;
+      t.applications[idx].date = e.target.value;
+      for (let i = idx + 1; i < t.applications.length; i++) {
+        t.applications[i].date = addDaysToDateStr(t.applications[i - 1].date, t.appIntervalDays);
+      }
+      saveState(); renderApplication(); renderOverview();
     });
   });
 }
@@ -3655,12 +4081,14 @@ appIntervalCustom.addEventListener('change', function() {
     renderApplication();
   }
 });
-document.getElementById('add-assessment-day-btn').addEventListener('click', function() {
+document.getElementById('add-assess-col-btn').addEventListener('click', function() {
   const t = currentTrial(); if (!t) return;
-  const val = parseInt(assessmentDayCustomInput.value, 10);
+  const inp = document.getElementById('assess-col-custom');
+  const val = parseInt(inp.value, 10);
   if (!val || val < 1) { alert('Enter a valid day number.'); return; }
-  if (t.assessmentDays.indexOf(val) === -1) t.assessmentDays.push(val);
-  assessmentDayCustomInput.value = '';
+  if (!Array.isArray(t.extraAssessCols)) t.extraAssessCols = [];
+  if (t.extraAssessCols.indexOf(val) === -1) t.extraAssessCols.push(val);
+  inp.value = '';
   saveState();
   renderApplication();
 });
@@ -3763,37 +4191,6 @@ function renderApplication() {
   const t = currentTrial(); if (!t) return;
   renderAppSettings(t);
   renderActivityManager(t);
-  appBlocksEl.innerHTML = '';
-  const daysLabel = t.assessmentDays.slice().sort(function(a,b){return a-b;}).join(', ');
-  t.applications.forEach(function(app) {
-    const div = document.createElement('div');
-    div.className = 'app-block';
-    div.innerHTML = '<h3>Application ' + app.label + '</h3><div class="app-row"><div class="field"><label>Date of Application ' + app.label + '</label><input type="date" data-id="' + app.id + '" class="app-date" value="' + app.date + '"></div>' + (t.applications.length > 1 ? '<button class="remove-btn" data-id="' + app.id + '">Remove</button>' : '') + '</div><div class="assess-note">Assessments auto-scheduled at ' + daysLabel + ' DA' + app.label + ' — tracked in the table below.</div>';
-    appBlocksEl.appendChild(div);
-  });
-
-  appBlocksEl.querySelectorAll('.app-date').forEach(function(inp) {
-    inp.addEventListener('change', function(e) {
-      const idx = t.applications.findIndex(function(a) { return a.id === e.target.dataset.id; });
-      if (idx === -1) return;
-      t.applications[idx].date = e.target.value;
-      // Cascade: recompute every later application's date as previous + interval,
-      // so the chain stays consistent instead of going stale.
-      for (let i = idx + 1; i < t.applications.length; i++) {
-        t.applications[i].date = addDaysToDateStr(t.applications[i - 1].date, t.appIntervalDays);
-      }
-      saveState();
-      renderApplication();
-    });
-  });
-  appBlocksEl.querySelectorAll('.remove-btn').forEach(function(btn) {
-    btn.addEventListener('click', function(e) {
-      t.applications = t.applications.filter(function(a) { return a.id !== e.target.dataset.id; });
-      saveState();
-      renderApplication();
-    });
-  });
-
   renderApplicationTimeline(t);
 }
 
@@ -3812,14 +4209,14 @@ function renderApplicationTimeline(t) {
       checked: app.doneApp,
       onToggle: function(val) { app.doneApp = val; }
     });
-    t.assessmentDays.slice().sort(function(a,b){return a-b;}).forEach(function(n) {
+    appAssessDays(t, app).forEach(function(n) {
       const d = new Date(app.date + 'T00:00:00');
       d.setDate(d.getDate() + n);
       rows.push({
         dateObj: d,
-        dayLabel: n + ' DA' + app.label,
-        title: 'Assessment — ' + n + ' DA' + app.label,
-        note: 'Rate/assess ' + n + ' day(s) after Application ' + app.label,
+        dayLabel: assessDayLabel(n, app.label),
+        title: assessEventTitle(n, app.label),
+        note: n === 0 ? assessEventNote(n, app.label) : 'Rate/assess ' + assessEventNote(n, app.label),
         type: 'assess',
         checked: !!app.assess[n],
         onToggle: function(val) { app.assess[n] = val; }
@@ -4747,9 +5144,9 @@ function collectTrialEvents(t) {
     if (!app.date) return;
     const base = new Date(app.date + 'T00:00:00');
     events.push({ dateObj: base, title: 'Application ' + app.label, note: 'Date of application', type: 'pest', checked: app.doneApp });
-    (t.assessmentDays || [1,3,7]).forEach(function(n) {
+    appAssessDays(t, app).forEach(function(n) {
       const d = new Date(app.date + 'T00:00:00'); d.setDate(d.getDate() + n);
-      events.push({ dateObj: d, title: 'Assessment — ' + n + ' DA' + app.label, note: n + ' day(s) after Application ' + app.label, type: 'assess', checked: !!app.assess[n] });
+      events.push({ dateObj: d, title: assessEventTitle(n, app.label), note: assessEventNote(n, app.label), type: 'assess', checked: !!app.assess[n] });
     });
   });
   (t.activities || []).forEach(function(a) {
