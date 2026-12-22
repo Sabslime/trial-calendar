@@ -339,6 +339,42 @@
   [data-theme="dark"] .spray-stepper span { color:#9fd3b0; }
   [data-theme="dark"] .assess-grid th, [data-theme="dark"] .assess-grid td { border-bottom-color:#2f3a27; }
   [data-theme="dark"] .assess-grid tr.all-row td { background:#233322; }
+  .maint-view-toggle { display:flex; gap:6px; margin:0 0 10px; }
+  .maint-view-toggle button { flex:1; padding:9px; border-radius:12px; border:1.5px solid #dbe3dd; background:#fff; font-weight:700; font-size:0.85em; color:#5a6b62; cursor:pointer; }
+  .maint-view-toggle button.active { background:#1a5236; color:#fff; border-color:#1a5236; }
+  .maint-grid th, .maint-grid td { min-width:46px; }
+  .maint-grid th:first-child, .maint-grid td:first-child { position:sticky; left:0; z-index:1; min-width:104px; max-width:120px; font-size:0.78em; line-height:1.2; background:#fff; box-shadow:2px 0 4px rgba(0,0,0,0.05); }
+  .maint-grid th:first-child { background:#fff; }
+  .maint-grid .mg-date { display:block; font-weight:400; font-size:0.82em; color:#889; }
+  .mg-cell { width:34px; height:34px; border-radius:50%; border:1.5px solid #cbd6ce; background:#fff; font-size:1em; line-height:1; padding:0; cursor:pointer; color:#1a5236; }
+  .mg-cell.done { background:#1a5236; color:#fff; border-color:#1a5236; }
+  .mg-cell.empty { border:1.5px dashed #d6ded8; color:#c2cdc6; background:transparent; }
+  .mg-cell.added { box-shadow:0 0 0 2px #e0a030 inset; }
+  .mg-tag { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; }
+  .mg-tag.fert { background:#4a8f4a; } .mg-tag.pest { background:#c0562e; }
+  [data-theme="dark"] .maint-view-toggle button { background:#20261a; border-color:#3a4530; color:#a7b09e; }
+  [data-theme="dark"] .maint-view-toggle button.active { background:#2e5e2e; color:#fff; }
+  [data-theme="dark"] .maint-grid th:first-child, [data-theme="dark"] .maint-grid td:first-child { background:#1b2116; }
+  [data-theme="dark"] .mg-cell { background:#20261a; border-color:#3a4530; color:#9fd3b0; }
+  [data-theme="dark"] .mg-cell.done { background:#2e5e2e; color:#fff; }
+  .sg-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(120,140,125,0.22); }
+  .sg-row:last-child { border-bottom:none; }
+  .sg-name { font-weight:700; font-size:0.9em; }
+  .sg-meta { font-size:0.78em; opacity:0.75; margin-top:2px; line-height:1.35; }
+  .sg-btn { flex:none; border:1.5px solid #236b45; background:transparent; color:#236b45; border-radius:12px; padding:9px 13px; font-weight:700; font-size:0.82em; cursor:pointer; }
+  .sg-btn.primary { background:#1a5236; color:#fff; }
+  [data-theme="dark"] .sg-btn { border-color:#4f8a5f; color:#9fd3b0; }
+  [data-theme="dark"] .sg-btn.primary { background:#2e5e2e; color:#fff; }
+  .home-more { margin:0 0 14px; }
+  .home-more > summary { cursor:pointer; font-size:0.85em; font-weight:700; padding:10px 4px; }
+  .amount-note { font-weight:700; color:#1a5236 !important; }
+  .mix-list { margin:8px 0 4px; padding:8px 12px; border-radius:12px; background:#f1f8f4; font-size:0.84em; }
+  .mix-list summary { cursor:pointer; font-weight:700; }
+  .mix-row { display:flex; justify-content:space-between; gap:10px; padding:6px 0 0; }
+  .mix-row b { text-align:right; }
+  .mix-row small { font-weight:400; opacity:0.8; }
+  [data-theme="dark"] .amount-note { color:#9fd3b0 !important; }
+  [data-theme="dark"] .mix-list { background:#233322; }
   /* ===== Night Mode ===== */
   [data-theme="dark"] body { background:#12160f; color:#dde3d6; }
   [data-theme="dark"] .header { background:#12160f; }
@@ -414,16 +450,20 @@
 
 <div id="view-home" class="home-wrap">
   <div class="home-nav-row">
-    <div class="home-nav-btn" id="go-rates-btn">Rate Reference</div>
-    <div class="home-nav-btn" id="go-presets-btn">Presets</div>
-    <div class="home-nav-btn" id="go-crop-programs-btn">Crop Programs</div>
-    <div class="home-nav-btn" id="go-reminders-btn">Reminders</div>
-    <div class="home-nav-btn" id="go-archived-btn">Archived</div>
-    <div class="home-nav-btn" id="go-settings-btn">Settings</div>
-    <div class="home-nav-btn" id="go-calc-btn" style="grid-column: span 3;">🧮 Pesticide Calculator</div>
-    <div class="home-nav-btn" id="go-week-btn" style="grid-column: span 3;">📅 This Week — by site</div>
-    <div class="home-nav-btn" id="go-pests-btn" style="grid-column: span 3;">🐛 Pest Database</div>
+    <div class="home-nav-btn" id="go-week-btn">📅<br>This Week</div>
+    <div class="home-nav-btn" id="go-calc-btn">🧮<br>Calculator</div>
+    <div class="home-nav-btn" id="go-reminders-btn">📝<br>Reminders</div>
   </div>
+  <details class="home-more">
+    <summary>⚙️ Library &amp; settings</summary>
+    <div class="home-nav-row" style="margin-top:8px;">
+      <div class="home-nav-btn" id="go-rates-btn">Rate Reference</div>
+      <div class="home-nav-btn" id="go-presets-btn">Presets</div>
+      <div class="home-nav-btn" id="go-pests-btn">Pest Database</div>
+      <div class="home-nav-btn" id="go-archived-btn">Archived</div>
+      <div class="home-nav-btn" id="go-settings-btn">Settings</div>
+    </div>
+  </details>
 
   <div class="section-label" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" id="home-cal-toggle">
     <span>📅 Calendar (All Trials)</span>
@@ -541,6 +581,11 @@
 </div>
 
 <div id="view-presets" class="home-wrap" style="display:none;">
+  <div class="section-label" style="margin-top:0;">⭐ Default fertilizer presets</div>
+  <div class="field-hint" style="margin-bottom:8px;">Applied automatically to every trial of that crop. Tap one to edit it.</div>
+  <div id="default-presets-list"></div>
+  <div class="section-label" style="margin-top:20px;">📋 My presets</div>
+  <div class="field-hint" style="margin-bottom:8px;">Added only when you choose them. Presets for a trial's crop show under Suggested in its Maintenance tab.</div>
   <div id="presets-list"></div>
   <button class="add-btn secondary" id="add-preset-btn">+ New Preset</button>
 
@@ -656,7 +701,7 @@
     <div style="display:flex; gap:8px; align-items:flex-end;">
       <div class="field" style="flex:1; margin-bottom:0;"><label for="calc-amount">Amount</label><input type="number" id="calc-amount" step="any" min="0" placeholder="30"></div>
       <div class="field" style="flex:1; margin-bottom:0;"><label for="calc-unit">Unit</label><select id="calc-unit"><option>ml</option><option>g</option><option>L</option><option>kg</option></select></div>
-      <div class="field" id="calc-tank-wrap" style="flex:1; margin-bottom:0;"><label for="calc-tank">per tank (L)</label><input type="number" id="calc-tank" step="any" min="0.1" value="16"></div>
+      <div class="field" id="calc-tank-wrap" style="flex:1; margin-bottom:0;"><label for="calc-tank">rate is per (L)</label><input type="number" id="calc-tank" step="any" min="0.1" value="16"></div>
     </div>
     <div class="field-hint" id="calc-mode-hint" style="margin-top:6px;"></div>
     <div class="field" style="margin:14px 0 0;">
@@ -678,6 +723,11 @@
     <div class="section-label" style="margin-top:0;">2 · Spray volume</div>
     <div class="chips-row" id="calc-vol-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
     <div class="field" style="margin-bottom:0;"><label for="calc-volume">Spray volume (L/ha)</label><input type="number" id="calc-volume" step="any" min="1" value="400"></div>
+    <div class="field" style="margin:12px 0 0;"><label for="calc-mytank">Your tank size (L)</label>
+      <div id="calc-tank-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
+      <input type="number" id="calc-mytank" step="any" min="0.1" value="16">
+      <div class="field-hint">The tank you will actually mix in (knapsack 16, 20, 25 L, power sprayer 100–200 L…). The rate above can be for a different tank size.</div>
+    </div>
     <div class="field-hint">Your convention: early 300 · vegetative 400 · reproductive 500 · rice ≈ 160 (10 tanks of 16 L per ha).</div>
   </div>
   <div class="card">
@@ -687,7 +737,7 @@
       <select id="calc-area-mode"><option value="plots">Plot size × number of plots</option><option value="total">Total area (sqm)</option></select></div>
     <div id="calc-plots-wrap" style="display:flex; gap:8px;">
       <div class="field" style="flex:1; margin-bottom:0;"><label for="calc-plot">Plot size (sqm)</label><input type="number" id="calc-plot" step="any" min="0" placeholder="e.g. 20"></div>
-      <div class="field" style="flex:1; margin-bottom:0;"><label for="calc-nplots">No. of plots</label><input type="number" id="calc-nplots" min="1" value="4"></div>
+      <div class="field" style="flex:1; margin-bottom:0;"><label for="calc-nplots">No. of plots (reps)</label><input type="number" id="calc-nplots" min="1" value="4"></div>
     </div>
     <div class="field" id="calc-total-wrap" style="display:none; margin-bottom:0;"><label for="calc-total">Total area (sqm)</label><input type="number" id="calc-total" step="any" min="0" placeholder="e.g. 400"></div>
     <div class="field" style="margin:10px 0 0;"><label for="calc-over">Overage (%)</label><input type="number" id="calc-over" min="0" step="any" value="10"></div>
@@ -768,6 +818,16 @@
     <button class="add-btn" id="settings-save-locationiq-btn">Save</button>
   </div>
 
+  <div class="card">
+    <div class="section-label">Backup</div>
+    <div class="field-hint" style="margin-bottom:10px;">Saves everything (trials, rates, presets, reminders, pests, calculations) to one file. API keys are left out.</div>
+    <button class="add-btn" id="backup-btn" style="margin-top:0;">⬇️ Save a Backup File</button>
+    <button class="add-btn secondary" id="restore-btn" style="margin-top:8px;">⬆️ Restore from a File</button>
+    <button class="add-btn secondary" id="undo-restore-btn" style="margin-top:8px; display:none;">↩︎ Undo Last Restore</button>
+    <input type="file" id="restore-file" accept=".json,application/json" style="display:none;">
+    <div class="field-hint" id="backup-status" style="margin-top:8px;"></div>
+  </div>
+
   <div class="card" id="settings-account-card">
     <div class="section-label">Account & Sync</div>
     <div class="field-hint" id="settings-account-status">Not signed in — data stays on this device only.</div>
@@ -821,7 +881,7 @@
       <div class="field" id="d-corn-type-field" style="display:none;">
         <label for="d-corn-type">Corn Type</label>
         <select id="d-corn-type"><option value="field">Field Corn</option><option value="sweet">Sweet Corn</option></select>
-        <div class="field-hint">Switches the default fertilization guide in Maintenance (edit it in Home → Crop Programs).</div>
+        <div class="field-hint">Switches the default fertilization guide in Maintenance (edit it in Home → Presets).</div>
       </div>
       <div class="field">
         <label for="d-trial">Trial Type</label>
@@ -912,19 +972,26 @@
     </div>
 
     <div class="card" id="rice-rate-card" style="display:none;">
-      <div class="section-label">Fertilizer program</div>
-      <div class="field">
-        <label for="d-rate">Recommended Rate (NPK)</label>
+      <div class="section-label" style="margin-top:0;">Rice season</div>
+      <div class="field" style="margin-bottom:0;">
+        <label for="d-rate">Fertilizer rate for this trial</label>
         <select id="d-rate">
           <option value="wet">Wet season — 90-40-90</option>
           <option value="dry">Dry season — 120-60-120</option>
         </select>
+        <div class="field-hint">Changes this trial only. Edit the rates in Home → Presets → Rice.</div>
       </div>
-      <div class="field">
-        <label for="d-plot-size">Plot Size (sqm)</label>
-        <input type="number" id="d-plot-size" placeholder="e.g. 4" min="0" step="any">
-        <div class="field-hint">Fertilizer amounts in the Maintenance tab are computed from these values.</div>
+    </div>
+
+    <div class="card" id="plot-layout-card">
+      <div class="section-label" style="margin-top:0;">Plot layout</div>
+      <div style="display:flex; gap:8px;">
+        <div class="field" style="flex:1;"><label for="d-plot-size">Plot (sqm)</label><input type="number" id="d-plot-size" placeholder="e.g. 20" min="0" step="any"></div>
+        <div class="field" style="flex:1;"><label for="d-reps">Reps</label><input type="number" id="d-reps" placeholder="e.g. 4" min="0" max="20"></div>
+        <div class="field" style="flex:1;"><label for="d-ntrt">Treatments</label><input type="number" id="d-ntrt" placeholder="e.g. 6" min="0" max="100"></div>
       </div>
+      <div class="field-hint" id="plot-layout-sum" style="margin-top:10px;"></div>
+      <button type="button" class="add-btn secondary" id="use-layout-area-btn" style="display:none; margin-top:8px;"></button>
     </div>
 
     <button class="add-btn secondary" id="archive-trial-btn" style="margin-top:14px;">📦 Archive This Trial</button>
@@ -1005,6 +1072,21 @@
       <button class="add-btn" id="apply-preset-confirm-btn">Apply to This Trial</button>
     </div>
 
+    <details class="card" id="suggest-card" open style="display:none; padding:12px 14px;">
+      <summary class="section-label" id="suggest-title" style="margin:0; cursor:pointer;">💡 Suggested</summary>
+      <div id="suggest-list"></div>
+    </details>
+    <div class="maint-view-toggle"><button type="button" id="mv-list" class="active">☰ List</button><button type="button" id="mv-grid">▦ Grid</button></div>
+    <div id="maint-grid-wrap" style="display:none;">
+      <div class="card" style="padding:10px 8px;">
+        <div class="assess-grid-scroll"><table class="assess-grid maint-grid" id="maint-grid"></table></div>
+        <div class="field-hint" style="padding:0 6px;">Rows are products, columns are days after planting. Tap ◯ to mark done, ✓ to undo, <b>＋</b> to add that product on that day (copies its rate).</div>
+        <div style="display:flex; gap:8px; margin:10px 6px 2px;">
+          <input type="number" id="mg-col-custom" min="0" placeholder="Add a DAT column (e.g. 21)" style="flex:1;">
+          <button class="add-btn secondary" id="mg-add-col-btn" type="button" style="margin-top:0; width:auto; padding:9px 14px;">+ Add</button>
+        </div>
+      </div>
+    </div>
     <div id="maint-list"></div>
     <div class="progress" id="maint-progress"></div>
 
@@ -1077,7 +1159,7 @@
 </div>
 
 <script>
-const APP_VERSION = '9.0';
+const APP_VERSION = '10.1';
 const STORAGE_KEY = 'trial-calendar-state-v3';
 
 // ---- Supabase cloud sync ----
@@ -1120,10 +1202,11 @@ function setSyncStatus(msg) {
   if (el) el.textContent = msg + (isPendingSync() ? ' (unsynced changes pending)' : '') + ' — ' + formatLastSynced();
 }
 
-// Gathers everything we persist locally into one object for cloud sync
+// Gathers everything we persist locally into one object (a detached copy) for cloud sync and backups.
+// Leaves out per-device things (which trial is open) and untouched placeholder tick entries.
 function collectAllLocalData() {
-  return {
-    trialState: state,
+  const out = JSON.parse(JSON.stringify({
+    trialState: { trials: state.trials },
     rateLibrary: rateLibrary,
     settings: appSettings,
     presets: presets,
@@ -1131,12 +1214,106 @@ function collectAllLocalData() {
     cropPrograms: cropPrograms,
     pestLibrary: pestLibrary,
     calcSaves: calcSaves
-  };
+  }));
+  out.trialState.trials.forEach(cleanMaintState);
+  return out;
+}
+function cleanMaintState(t) {
+  const ms = t.maintenanceState || {};
+  Object.keys(ms).forEach(function(k) { const m = ms[k]; if (!m || (!m.done && !m.actualDate && !m.productUsed)) delete ms[k]; });
+}
+// Brings data written by any app version up to the current shape
+function normalizeData(data) {
+  if (data.trialState && Array.isArray(data.trialState.trials)) {
+    data.trialState = { trials: data.trialState.trials };
+    data.trialState.trials.forEach(function(t) { normalizeTrial(t); cleanMaintState(t); });
+  }
+  if (data.cropPrograms) ensureProgramUids(data.cropPrograms);
+  return data;
+}
+
+// ---- Three-way merge: base = last synced copy, a = preferred side, b = other side ----
+function canon(v) {
+  if (v === undefined) return 'undefined';
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).filter(function(k) { return v[k] !== undefined; }).sort().map(function(k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}';
+  return JSON.stringify(v);
+}
+function sameData(x, y) { return canon(x) === canon(y); }
+function mergeKeys(arr) {
+  const keys = arr.map(function(x) { return x && typeof x === 'object' ? (x.id || x.uid) : null; });
+  return keys.every(Boolean) && new Set(keys).size === keys.length ? keys : null;
+}
+function merge3(base, a, b) {
+  if (sameData(a, b)) return a;
+  if (sameData(a, base)) return b;
+  if (sameData(b, base)) return a;
+  if (a === undefined) return b;      // removed on one side, edited on the other: keep the edit
+  if (b === undefined) return a;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    const bs = Array.isArray(base) ? base : [];
+    const ka = mergeKeys(a), kb = mergeKeys(b), k0 = mergeKeys(bs);
+    if (ka && kb && k0) {
+      const pick = function(keys, arr, k) { const i = keys.indexOf(k); return i === -1 ? undefined : arr[i]; };
+      const aReordered = canon(ka.filter(function(k) { return k0.indexOf(k) !== -1; })) !== canon(k0.filter(function(k) { return ka.indexOf(k) !== -1; }));
+      const first = aReordered ? ka : kb, second = aReordered ? kb : ka;
+      return first.concat(second.filter(function(k) { return first.indexOf(k) === -1; }))
+        .map(function(k) { return merge3(pick(k0, bs, k), pick(ka, a, k), pick(kb, b, k)); })
+        .filter(function(x) { return x !== undefined; });
+    }
+    const prim = function(x) { return x === null || typeof x !== 'object'; };
+    if (a.every(prim) && b.every(prim) && bs.every(prim)) {
+      return Array.from(new Set(a.concat(b))).filter(function(x) {
+        const inA = a.indexOf(x) !== -1, inB = b.indexOf(x) !== -1;
+        return (inA && inB) || bs.indexOf(x) === -1;
+      });
+    }
+    return a;
+  }
+  if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
+    const bo = base && typeof base === 'object' && !Array.isArray(base) ? base : {};
+    const out = {};
+    Array.from(new Set(Object.keys(a).concat(Object.keys(b)))).forEach(function(k) {
+      const v = merge3(bo[k], a[k], b[k]);
+      if (v !== undefined) out[k] = v;
+    });
+    return out;
+  }
+  return a;                            // same field changed on both sides: preferred side wins
+}
+const SYNC_BASE_KEY = 'trial-calendar-sync-base-v1';
+function loadSyncBase() { try { return JSON.parse(localStorage.getItem(SYNC_BASE_KEY)) || null; } catch (e) { return null; } }
+function saveSyncBase(data) {
+  try { localStorage.setItem(SYNC_BASE_KEY, JSON.stringify({ user: currentUser.id, data: data })); }
+  catch (e) { try { localStorage.removeItem(SYNC_BASE_KEY); } catch (e2) { } }
+}
+function userIsTyping() {
+  const el = document.activeElement;
+  return !!el && (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && ['checkbox', 'radio', 'button', 'file'].indexOf(el.type) === -1));
+}
+// Redraws whatever is open, because merged data replaces the objects the screen was drawn from
+function refreshAfterDataChange() {
+  const shown = function(v) { return v.style.display === 'block'; };
+  if (shown(viewTrial)) {
+    if (!currentTrial()) { showHome(); return; }
+    const locked = document.getElementById('panel-details').classList.contains('details-locked');
+    renderDetails(); setDetailsLocked(locked);
+    renderApplication(); renderMaintenance(); renderOverview(); renderSupplies();
+  }
+  else if (shown(viewWeek)) renderWeek();
+  else if (shown(viewPresets)) renderPresetsList();
+  else if (shown(viewRates)) renderRatesList();
+  else if (shown(viewReminders)) renderExtReminders();
+  else if (shown(viewArchived)) renderArchivedList();
+  else if (shown(viewCalc)) renderCalcSaves();
+  else if (viewHome.style.display !== 'none') renderHome();
 }
 function applyAllLocalData(data) {
   isApplyingRemote = true;
   if (data.trialState && Array.isArray(data.trialState.trials)) {
-    state = data.trialState;
+    const openId = state.currentTrialId;
+    state = { trials: data.trialState.trials, currentTrialId: data.trialState.trials.some(function(t) { return t.id === openId; }) ? openId : null };
+    state.trials.forEach(normalizeTrial);
     saveState();
   }
   if (data.rateLibrary) {
@@ -1146,6 +1323,7 @@ function applyAllLocalData(data) {
   if (data.settings) {
     appSettings = data.settings;
     saveSettings();
+    applyNightMode();
   }
   if (Array.isArray(data.presets)) {
     presets = data.presets;
@@ -1175,6 +1353,7 @@ function applyAllLocalData(data) {
   isApplyingRemote = false;
 }
 
+let syncBusy = false, syncAgain = false;
 async function attemptCloudSync() {
   if (!currentUser || !supabaseClient) return;
   if (!navigator.onLine) {
@@ -1182,23 +1361,77 @@ async function attemptCloudSync() {
     setSyncStatus('Offline — will sync automatically once back online.');
     return;
   }
+  if (syncBusy) { syncAgain = true; return; }
+  syncBusy = true; syncAgain = false;
   try {
-    const payload = collectAllLocalData();
-    const { error } = await supabaseClient
-      .from('app_state')
-      .upsert({ user_id: currentUser.id, data: payload, updated_at: new Date().toISOString() });
-    if (error) throw error;
-    markPendingSync(false);
+    let finished = false;
+    for (let attempt = 0; attempt < 5 && !finished; attempt++) {
+      const got = await supabaseClient.from('app_state').select('data, updated_at').eq('user_id', currentUser.id).maybeSingle();
+      if (got.error) throw got.error;
+      const row = got.data && got.data.data ? got.data : null;
+      const local = collectAllLocalData();
+      let remote = null;
+      if (row) {
+        remote = JSON.parse(JSON.stringify(row.data));
+        // Parts an older app version doesn't know about are missing there, not deleted
+        Object.keys(local).forEach(function(k) { if (remote[k] === undefined) remote[k] = JSON.parse(JSON.stringify(local[k])); });
+        Object.keys(local.cropPrograms).forEach(function(k) { if (!Array.isArray(remote.cropPrograms[k])) remote.cropPrograms[k] = JSON.parse(JSON.stringify(local.cropPrograms[k])); });
+        normalizeData(remote);
+        const saved = loadSyncBase();
+        let target;
+        if (saved && saved.user !== currentUser.id) target = remote;                       // different account
+        else if (saved) target = merge3(saved.data, local, remote);
+        else if (isPendingSync()) target = merge3(undefined, local, remote);
+        else if (getLastSyncedAt()) target = remote;                                       // first run of this version, nothing unsent
+        else target = merge3(undefined, remote, local);                                    // first sign-in on this device
+        if (!sameData(target, local)) {
+          if (userIsTyping()) {
+            markPendingSync(true);
+            setSyncStatus('Changes from another device are ready — will apply when you finish typing.');
+            setTimeout(attemptCloudSync, 4000);
+            return;
+          }
+          applyAllLocalData(target);
+          refreshAfterDataChange();
+        }
+      }
+      const snapshot = collectAllLocalData();
+      if (!row || !sameData(snapshot, remote)) {
+        const stamp = new Date().toISOString();
+        if (row) {
+          // Only write if nobody else has written since we read; otherwise read and merge again
+          const put = await supabaseClient.from('app_state').update({ data: snapshot, updated_at: stamp }).eq('user_id', currentUser.id).eq('updated_at', got.data.updated_at).select('updated_at');
+          if (put.error) throw put.error;
+          if (!put.data || !put.data.length) continue;
+        } else {
+          const put = await supabaseClient.from('app_state').upsert({ user_id: currentUser.id, data: snapshot, updated_at: stamp });
+          if (put.error) throw put.error;
+        }
+      }
+      saveSyncBase(snapshot);
+      finished = true;
+      const more = !sameData(collectAllLocalData(), snapshot);
+      markPendingSync(more);
+      if (more) syncAgain = true;
+    }
+    if (!finished) throw new Error('another device is syncing');
     setLastSyncedAt(new Date().toISOString());
     setSyncStatus('Synced just now.');
-    stopRetryLoop();
+    if (!isPendingSync()) stopRetryLoop();
   } catch (e) {
     console.error('Cloud sync failed', e);
     markPendingSync(true);
     setSyncStatus('Sync failed: ' + (e.message || e.error_description || JSON.stringify(e)) + ' — will keep retrying.');
     startRetryLoop();
+  } finally {
+    syncBusy = false;
+    if (syncAgain) { syncAgain = false; setTimeout(attemptCloudSync, 1200); }
   }
 }
+// Pick up changes from other devices whenever the app comes back to the front
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'visible' && currentUser) attemptCloudSync();
+});
 
 function queueCloudSync() {
   if (!currentUser || !supabaseClient) return;
@@ -1233,34 +1466,8 @@ window.addEventListener('offline', function() {
 
 async function pullCloudData() {
   if (!currentUser || !supabaseClient) return;
-  if (isPendingSync()) {
-    // We have local changes that haven't made it to the cloud yet (likely made offline).
-    // Don't overwrite them — push them up instead of pulling down.
-    setSyncStatus('Unsynced local changes found — uploading those first.');
-    await attemptCloudSync();
-    return;
-  }
   setSyncStatus('Loading your synced data…');
-  try {
-    const { data, error } = await supabaseClient
-      .from('app_state')
-      .select('data')
-      .eq('user_id', currentUser.id)
-      .maybeSingle();
-    if (error) throw error;
-    if (data && data.data) {
-      applyAllLocalData(data.data);
-      setLastSyncedAt(new Date().toISOString());
-      setSyncStatus('Synced.');
-    } else {
-      // No cloud row yet — push current local data as the initial copy
-      queueCloudSync();
-      setSyncStatus('No cloud data yet — uploaded this device\'s data.');
-    }
-  } catch (e) {
-    console.error('Cloud pull failed', e);
-    setSyncStatus('Could not load cloud data: ' + (e.message || e.error_description || JSON.stringify(e)));
-  }
+  await attemptCloudSync();
 }
 
 async function initAuth() {
@@ -1274,6 +1481,64 @@ async function initAuth() {
   }
   updateAccountUI();
 }
+
+// ---- Backup file ----
+const UNDO_RESTORE_KEY = 'trial-calendar-before-restore-v1';
+async function shareOrDownload(filename, text, mime) {
+  const file = new File([text], filename, { type: mime });
+  const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return true; }
+    catch (e) { if (e && e.name === 'AbortError') return false; }
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function() { URL.revokeObjectURL(url); }, 30000);
+  return true;
+}
+function restoreData(data) {
+  const cur = Object.assign({}, appSettings);
+  normalizeData(data);
+  if (data.settings) Object.keys(cur).forEach(function(k) { if (/key/i.test(k) && !data.settings[k]) data.settings[k] = cur[k]; });
+  applyAllLocalData(data);
+  queueCloudSync();
+}
+function updateBackupUI() {
+  let has = false;
+  try { has = !!localStorage.getItem(UNDO_RESTORE_KEY); } catch (e) { }
+  document.getElementById('undo-restore-btn').style.display = has ? 'block' : 'none';
+}
+document.getElementById('backup-btn').addEventListener('click', async function() {
+  const data = collectAllLocalData();
+  Object.keys(data.settings || {}).forEach(function(k) { if (/key/i.test(k)) delete data.settings[k]; });
+  const ok = await shareOrDownload('trial-calendar-backup-' + todayStr() + '.json', JSON.stringify({ app: 'trial-calendar', version: APP_VERSION, savedAt: new Date().toISOString(), data: data }), 'application/json');
+  document.getElementById('backup-status').textContent = ok ? 'Backup made: ' + data.trialState.trials.length + ' trials. Keep the file somewhere safe, such as Files or Drive.' : 'Backup cancelled.';
+});
+document.getElementById('restore-btn').addEventListener('click', function() { document.getElementById('restore-file').click(); });
+document.getElementById('restore-file').addEventListener('change', async function(e) {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  let b = null;
+  try { b = JSON.parse(await f.text()); } catch (err) { }
+  const trials = b && b.app === 'trial-calendar' && b.data && b.data.trialState && b.data.trialState.trials;
+  if (!Array.isArray(trials) || !trials.every(function(t) { return t && t.id && t.details; })) { alert('That file is not a Trial Calendar backup. Nothing was changed.'); return; }
+  if (!confirm('Restore the backup from ' + new Date(b.savedAt).toLocaleString() + '?\n\nIt has ' + trials.length + ' trials. It REPLACES what is here now (' + state.trials.length + ' trials)' + (currentUser ? ', and your other devices too once it syncs' : '') + '. You can undo this afterwards.')) return;
+  try { localStorage.setItem(UNDO_RESTORE_KEY, JSON.stringify(collectAllLocalData())); }
+  catch (err) { if (!confirm('There is no room to keep an undo copy. Restore anyway?')) return; }
+  restoreData(b.data);
+  updateBackupUI();
+  document.getElementById('backup-status').textContent = 'Restored ' + trials.length + ' trials.';
+});
+document.getElementById('undo-restore-btn').addEventListener('click', function() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(UNDO_RESTORE_KEY)); } catch (e) { }
+  if (!d || !confirm('Go back to the data from just before the last restore? Changes made since then will be lost.')) return;
+  restoreData(d);
+  try { localStorage.removeItem(UNDO_RESTORE_KEY); } catch (e) { }
+  updateBackupUI();
+  document.getElementById('backup-status').textContent = 'Restore undone.';
+});
 
 function updateAccountUI() {
   const statusEl = document.getElementById('settings-account-status');
@@ -1505,27 +1770,83 @@ function solanaceousFertItems() {
   return items;
 }
 
+// ================= PLOT LAYOUT =================
+function renderPlotLayout(t) {
+  document.getElementById('d-reps').value = t.reps || '';
+  document.getElementById('d-ntrt').value = t.numTreatments || '';
+  updatePlotLayoutSummary(t);
+}
+function plotLayoutArea(t) { return round((t.numTreatments || 0) * (t.reps || 0) * (parseFloat(t.details.plotSizeSqm) || 0), 2); }
+function updatePlotLayoutSummary(t) {
+  const n = (t.numTreatments || 0) * (t.reps || 0), area = plotLayoutArea(t);
+  document.getElementById('plot-layout-sum').textContent = n ? t.numTreatments + ' treatments × ' + t.reps + ' reps = ' + n + ' plots' + (area ? ' · ' + area + ' sqm of plots' : '') : '';
+  const btn = document.getElementById('use-layout-area-btn');
+  btn.style.display = area > 0 && area !== parseFloat(t.details.totalAreaSqm) ? 'block' : 'none';
+  btn.textContent = 'Use ' + area + ' sqm as Total Area';
+}
+(function wirePlotLayout() {
+  [['d-reps', 'reps', 20], ['d-ntrt', 'numTreatments', 100]].forEach(function(f) {
+    document.getElementById(f[0]).addEventListener('input', function() {
+      const t = currentTrial(); if (!t) return;
+      t[f[1]] = Math.min(f[2], Math.max(0, parseInt(this.value, 10) || 0));
+      updatePlotLayoutSummary(t); saveState();
+    });
+  });
+  document.getElementById('use-layout-area-btn').addEventListener('click', function() {
+    const t = currentTrial(); if (!t) return;
+    t.details.totalAreaSqm = String(plotLayoutArea(t));
+    document.getElementById('d-total-area').value = t.details.totalAreaSqm;
+    saveState(); updatePlotLayoutSummary(t); renderMaintenance(); renderOverview();
+  });
+})();
+
+function programGroupKey(trial) {
+  const k = trial.details.cropKey;
+  if (isSolanaceous(k)) return 'solanaceous';
+  if (k === 'corn') return cornGroupKey(trial);
+  return k === 'rice' || k === 'cucumber' ? k : null;
+}
 function computePlannedItems(trial) {
-  if (trial.details.cropKey === 'rice') {
-    return (cropPrograms.rice || []).map(function(item, idx) {
-      const displayNote = item.stage ? (item.note ? item.note + ' — ' + item.stage : item.stage) : item.note;
-      return Object.assign({}, item, { id: RICE_LEGACY_IDS[idx] || ('riceprog_' + idx), note: displayNote });
+  const gk = programGroupKey(trial);
+  if (!gk) return [];
+  const dry = gk === 'rice' && trial.details.rateKey === 'dry';
+  return (cropPrograms[gk] || []).map(function(item) {
+    const note = dry ? (item.dryNote || (item.note + ' — ⚠ no dry-season rate saved')) : item.note;
+    const displayNote = item.stage ? (note ? note + ' — ' + item.stage : item.stage) : note;
+    return Object.assign({}, item, { id: item.uid, note: displayNote });
+  });
+}
+// Ticks are stored per item id. Items from older versions get the id they had by position, so existing ticks still match.
+function legacyProgramItemId(gk, idx) {
+  if (gk === 'solanaceous') return 'solprog_' + idx;
+  if (gk === 'rice') return RICE_LEGACY_IDS[idx] || ('riceprog_' + idx);
+  if (gk === 'cucumber') return 'cucprog_' + idx;
+  return 'cornprog_' + gk + '_' + idx;
+}
+function newProgramItemId() { return 'pi' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function ensureProgramUids(cp) {
+  Object.keys(cp).forEach(function(gk) {
+    if (!Array.isArray(cp[gk])) return;
+    const used = {};
+    cp[gk].forEach(function(it) { if (it.uid) used[it.uid] = true; });
+    cp[gk].forEach(function(it, idx) {
+      if (!it.uid) {
+        let id = legacyProgramItemId(gk, idx), n = 1;
+        while (used[id]) id = legacyProgramItemId(gk, idx) + '_x' + (n++);
+        it.uid = id; used[id] = true;
+      }
+      if (gk === 'rice' && typeof it.dryNote !== 'string') {
+        // Older rice notes held both seasons in one line: "142.86 kg/ha — wet 90-40-90 (dry 120-60-120: use 214.29)"
+        const m = (it.note || '').match(/^([\d.]+) kg\/ha — (.*?)\s*\(dry 120-60-120: use ([\d.]+)\)$/);
+        it.dryNote = '';
+        if (m) {
+          const extra = m[2].replace('wet 90-40-90', '').trim();
+          it.note = m[1] + ' kg/ha' + (extra ? ' — ' + extra : '');
+          it.dryNote = m[3] + ' kg/ha' + (extra ? ' — ' + extra : '');
+        }
+      }
     });
-  }
-  if (isSolanaceous(trial.details.cropKey)) {
-    return (cropPrograms.solanaceous || []).map(function(item, idx) {
-      const displayNote = item.stage ? (item.note ? item.note + ' — ' + item.stage : item.stage) : item.note;
-      return Object.assign({}, item, { id: 'solprog_' + idx, note: displayNote });
-    });
-  }
-  if (trial.details.cropKey === 'corn') {
-    const gk = cornGroupKey(trial);
-    return (cropPrograms[gk] || []).map(function(item, idx) {
-      const displayNote = item.stage ? (item.note ? item.note + ' — ' + item.stage : item.stage) : item.note;
-      return Object.assign({}, item, { id: 'cornprog_' + gk + '_' + idx, note: displayNote });
-    });
-  }
-  return [];
+  });
 }
 
 // Formats a Date as YYYY-MM-DD using LOCAL date parts. (toISOString() converts to UTC, which is the previous day for local midnight in UTC+8.)
@@ -1732,11 +2053,13 @@ const CORN_GROUP_KEYS = ['fieldcorn', 'sweetcorn'];
 function ensureCropProgramDefaults() {
   if (!Array.isArray(cropPrograms.solanaceous)) cropPrograms.solanaceous = defaultSolanaceousProgram();
   if (!Array.isArray(cropPrograms.rice)) cropPrograms.rice = defaultRiceProgram();
+  if (!Array.isArray(cropPrograms.cucumber)) cropPrograms.cucumber = [];
   if (!Array.isArray(cropPrograms.fieldcorn)) cropPrograms.fieldcorn = defaultCornProgram('field');
   if (!Array.isArray(cropPrograms.sweetcorn)) cropPrograms.sweetcorn = defaultCornProgram('sweet');
+  ensureProgramUids(cropPrograms);
 }
 function cornGroupKey(trial) { return trial.details.cornType === 'sweet' ? 'sweetcorn' : 'fieldcorn'; }
-let cropPrograms = { solanaceous: defaultSolanaceousProgram(), rice: defaultRiceProgram(), fieldcorn: defaultCornProgram('field'), sweetcorn: defaultCornProgram('sweet') };
+let cropPrograms = { cucumber: [], solanaceous: defaultSolanaceousProgram(), rice: defaultRiceProgram(), fieldcorn: defaultCornProgram('field'), sweetcorn: defaultCornProgram('sweet') };
 function loadCropPrograms() {
   try {
     const raw = localStorage.getItem(CROP_PROGRAMS_STORAGE_KEY);
@@ -1870,6 +2193,37 @@ function rainBadgeHtml(dateStr) {
   return '<div class="note">🌦 Morning (6am–12nn): ' + classifyPrecip(day.morningMm) + '</div><div class="note">🌦 Afternoon (12nn–6pm): ' + classifyPrecip(day.afternoonMm) + '</div>';
 }
 
+function normalizeTrial(t) {
+  if (!t.details) t.details = {};
+  if (!t.customMaintenance) t.customMaintenance = [];
+  t.customMaintenance.forEach(function(c) {
+    if (c.targetKeyword === undefined) c.targetKeyword = null;
+    if (c.targetCategory === undefined) c.targetCategory = null;
+    if (c.productUsed === undefined) c.productUsed = null;
+  });
+  if (!t.plan) t.plan = [];
+  if (!t.appIntervalDays) t.appIntervalDays = 7;
+  if (!Array.isArray(t.assessmentDays)) t.assessmentDays = [1, 3, 7];
+  if (!Array.isArray(t.activities)) t.activities = [];
+  if (typeof t.details.title !== 'string') t.details.title = '';
+  if (typeof t.details.site !== 'string') t.details.site = '';
+  if (typeof t.details.plantingDistance !== 'string') t.details.plantingDistance = '';
+  if (t.details.location === undefined) t.details.location = null;
+  if (typeof t.details.locationName !== 'string') t.details.locationName = '';
+  if (typeof t.details.plantingDistancePlant !== 'string') t.details.plantingDistancePlant = '';
+  if (typeof t.details.plantingDistanceRow !== 'string') t.details.plantingDistanceRow = '';
+  if (typeof t.details.targetPestKey !== 'string') t.details.targetPestKey = '';
+  if (typeof t.details.targetPestOther !== 'string') t.details.targetPestOther = '';
+  if (typeof t.details.numberOfHills !== 'string') t.details.numberOfHills = '';
+  if (typeof t.archived !== 'boolean') t.archived = false;
+  if (!Array.isArray(t.applications)) t.applications = [];
+  if (!t.maintenanceState) t.maintenanceState = {};
+  if (typeof t.reps !== 'number') t.reps = 0;
+  if (typeof t.numTreatments !== 'number') t.numTreatments = Array.isArray(t.treatments) ? t.treatments.length : 0;
+  // Older presets could give two items the same id
+  const seen = {};
+  t.customMaintenance.forEach(function(c) { const o = c.id; let n = 1; while (seen[c.id]) c.id = o + '_d' + (n++); seen[c.id] = true; });
+}
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -1877,29 +2231,7 @@ function loadState() {
       const saved = JSON.parse(raw);
       if (saved && Array.isArray(saved.trials)) {
         state = { trials: saved.trials, currentTrialId: saved.currentTrialId || null };
-        state.trials.forEach(function(t) {
-          if (!t.customMaintenance) t.customMaintenance = [];
-          t.customMaintenance.forEach(function(c) {
-            if (c.targetKeyword === undefined) c.targetKeyword = null;
-            if (c.targetCategory === undefined) c.targetCategory = null;
-            if (c.productUsed === undefined) c.productUsed = null;
-          });
-          if (!t.plan) t.plan = [];
-          if (!t.appIntervalDays) t.appIntervalDays = 7;
-          if (!Array.isArray(t.assessmentDays)) t.assessmentDays = [1, 3, 7];
-          if (!Array.isArray(t.activities)) t.activities = [];
-          if (typeof t.details.title !== 'string') t.details.title = '';
-          if (typeof t.details.site !== 'string') t.details.site = '';
-          if (typeof t.details.plantingDistance !== 'string') t.details.plantingDistance = '';
-          if (t.details.location === undefined) t.details.location = null;
-          if (typeof t.details.locationName !== 'string') t.details.locationName = '';
-          if (typeof t.details.plantingDistancePlant !== 'string') t.details.plantingDistancePlant = '';
-          if (typeof t.details.plantingDistanceRow !== 'string') t.details.plantingDistanceRow = '';
-          if (typeof t.details.targetPestKey !== 'string') t.details.targetPestKey = '';
-          if (typeof t.details.targetPestOther !== 'string') t.details.targetPestOther = '';
-          if (typeof t.details.numberOfHills !== 'string') t.details.numberOfHills = '';
-          if (typeof t.archived !== 'boolean') t.archived = false;
-        });
+        state.trials.forEach(normalizeTrial);
       }
     }
   } catch (e) { }
@@ -2066,39 +2398,41 @@ const CROP_PROGRAM_GROUPS = [
   { key: 'solanaceous', label: 'Solanaceous', sub: 'Eggplant, Tomato, Chili' },
   { key: 'rice', label: 'Rice', sub: 'All Rice trials (Complete, Urea, MOP, etc.)' },
   { key: 'fieldcorn', label: 'Field Corn', sub: 'Corn trials set to Field Corn' },
-  { key: 'sweetcorn', label: 'Sweet Corn', sub: 'Corn trials set to Sweet Corn' }
+  { key: 'sweetcorn', label: 'Sweet Corn', sub: 'Corn trials set to Sweet Corn' },
+  { key: 'cucumber', label: 'Cucumber', sub: 'All Cucumber trials' }
 ];
 
-function showCropPrograms() {
-  hideAllViews();
-  viewCropPrograms.style.display = 'block';
-  backBtn.style.display = 'inline-block';
-  appTitle.textContent = 'Crop Programs';
-  headerSub.textContent = 'Pick a crop group to view/edit its default schedule';
-  const list = document.getElementById('crop-program-group-list');
-  list.innerHTML = '';
-  CROP_PROGRAM_GROUPS.forEach(function(g) {
-    const count = (cropPrograms[g.key] || []).length;
-    const div = document.createElement('div');
-    div.className = 'plan-entry';
-    div.style.cursor = 'pointer';
-    div.innerHTML = '<div><div class="plan-entry-name">' + g.label + '</div><div class="plan-entry-meta">' + g.sub + ' · ' + count + ' items</div></div><div class="trial-arrow">›</div>';
-    div.addEventListener('click', function() { showCropProgramEditor(g.key); });
-    list.appendChild(div);
+let currentCropProgramGroup = 'solanaceous';
+let cpDraft = [];
+function readCropProgramDraft() {
+  return Array.from(document.querySelectorAll('#crop-program-rows .crop-program-row')).map(function(row) {
+    const o = {
+      uid: row.dataset.uid,
+      dat: parseInt(row.querySelector('.cp-dat-input').value, 10) || 0,
+      type: row.querySelector('.cp-type-input').value,
+      stage: row.querySelector('.cp-stage-input').value.trim(),
+      title: row.querySelector('.cp-title-input').value.trim(),
+      note: row.querySelector('.cp-note-input').value.trim()
+    };
+    const dry = row.querySelector('.cp-dry-input');
+    if (dry) o.dryNote = dry.value.trim();
+    return o;
   });
 }
-document.getElementById('go-crop-programs-btn').addEventListener('click', showCropPrograms);
-
-let currentCropProgramGroup = 'solanaceous';
+function cropProgramDirty() {
+  const byId = function(a) { const o = {}; a.forEach(function(x) { o[x.uid] = x; }); return o; };
+  return viewCropProgramEditor.style.display === 'block' && !sameData(byId(readCropProgramDraft()), byId(cropPrograms[currentCropProgramGroup] || []));
+}
 function showCropProgramEditor(groupKey) {
   currentCropProgramGroup = groupKey;
   hideAllViews();
-  currentBackAction = showCropPrograms;
+  currentBackAction = showPresets;
   viewCropProgramEditor.style.display = 'block';
   backBtn.style.display = 'inline-block';
   const group = CROP_PROGRAM_GROUPS.find(function(g) { return g.key === groupKey; });
   appTitle.textContent = group ? group.label : 'Crop Program';
   headerSub.textContent = group ? group.sub : '';
+  cpDraft = JSON.parse(JSON.stringify(cropPrograms[groupKey] || []));
   renderCropProgramRows();
 }
 
@@ -2112,14 +2446,14 @@ function suggestSprayVolumeForStage(stage) {
   return null;
 }
 
-function renderCropProgramRows() {
+function renderCropProgramRows(openUid) {
   const container = document.getElementById('crop-program-rows');
   container.innerHTML = '';
 
   // Group items by stage (preserving first-seen order), items with no stage go under "Ungrouped"
   const stageOrder = [];
   const stageGroups = {};
-  cropPrograms[currentCropProgramGroup].forEach(function(item, idx) {
+  cpDraft.forEach(function(item, idx) {
     const stage = item.stage || 'Ungrouped';
     if (!stageGroups[stage]) { stageGroups[stage] = []; stageOrder.push(stage); }
     stageGroups[stage].push(Object.assign({ originalIndex: idx }, item));
@@ -2156,11 +2490,12 @@ function renderCropProgramRows() {
             '<div class="field" style="margin-bottom:0;"><label>DAT</label><input type="number" class="cp-dat-input" min="0" value="' + item.dat + '"></div>' +
             '<div class="field" style="margin-bottom:0;"><label>Type</label><select class="cp-type-input"><option value="fert"' + (item.type === 'fert' ? ' selected' : '') + '>Fertilizer</option><option value="pest"' + (item.type === 'pest' ? ' selected' : '') + '>Pest</option></select></div>' +
           '</div>' +
-          '<div class="field" style="margin-bottom:6px;"><label>Stage</label><input type="text" class="cp-stage-input" value="' + (item.stage || '') + '" placeholder="e.g. Flowering to Fruiting (46–55 DAT)"></div>' +
-          '<div class="field" style="margin-bottom:6px;"><label>Product / Activity</label><input type="text" class="cp-title-input" value="' + item.title + '"></div>' +
-          '<div class="field" style="margin-bottom:0;"><label>Notes</label><input type="text" class="cp-note-input" value="' + item.note + '">' + volumeHintHtml + '</div>' +
+          '<div class="field" style="margin-bottom:6px;"><label>Stage</label><input type="text" class="cp-stage-input" value="' + escHtml(item.stage) + '" placeholder="e.g. Flowering to Fruiting (46–55 DAT)"></div>' +
+          '<div class="field" style="margin-bottom:6px;"><label>Product / Activity</label><input type="text" class="cp-title-input" value="' + escHtml(item.title) + '"></div>' +
+          '<div class="field" style="margin-bottom:0;"><label>' + (currentCropProgramGroup === 'rice' ? 'Rate — wet season' : 'Notes') + '</label><input type="text" class="cp-note-input" value="' + escHtml(item.note) + '">' + volumeHintHtml + '</div>' +
+          (currentCropProgramGroup === 'rice' ? '<div class="field" style="margin:6px 0 0;"><label>Rate — dry season</label><input type="text" class="cp-dry-input" placeholder="e.g. 214.29 kg/ha" value="' + escHtml(item.dryNote) + '"></div>' : '') +
         '</div>';
-      itemRow.dataset.idx = item.originalIndex;
+      itemRow.dataset.uid = item.uid;
       const summary = itemRow.querySelector('.crop-program-item-summary');
       const detail = itemRow.querySelector('.crop-program-item-detail');
       summary.addEventListener('click', function() {
@@ -2168,6 +2503,7 @@ function renderCropProgramRows() {
         detail.style.display = showing ? 'none' : 'block';
         itemRow.querySelector('.item-arrow').textContent = showing ? '▾' : '▴';
       });
+      if (item.uid === openUid) { detail.style.display = 'block'; body.style.display = 'block'; header.querySelector('.stage-arrow').textContent = '▴'; }
       body.appendChild(itemRow);
     });
 
@@ -2185,29 +2521,40 @@ function renderCropProgramRows() {
   container.querySelectorAll('.remove-program-row-btn').forEach(function(btn) {
     btn.addEventListener('click', function(e) {
       e.stopPropagation();
-      cropPrograms[currentCropProgramGroup].splice(parseInt(btn.dataset.idx, 10), 1);
-      renderCropProgramRows();
+      cpDraft = readCropProgramDraft();
+      const gone = btn.closest('.crop-program-row').dataset.uid;
+      const at = cpDraft.findIndex(function(x) { return x.uid === gone; });
+      cpDraft.splice(at, 1);
+      const next = cpDraft[at] || cpDraft[at - 1];
+      renderCropProgramRows(next && next.uid);
     });
   });
 }
 document.getElementById('add-crop-program-row-btn').addEventListener('click', function() {
-  cropPrograms[currentCropProgramGroup].push({ dat: 0, type: 'fert', title: '', note: '', stage: '' });
-  renderCropProgramRows();
+  cpDraft = readCropProgramDraft();
+  const uid = newProgramItemId();
+  cpDraft.push({ uid: uid, dat: 0, type: 'fert', title: '', note: '', stage: '' });
+  renderCropProgramRows(uid);
 });
 document.getElementById('save-crop-program-btn').addEventListener('click', function() {
-  const rows = document.querySelectorAll('#crop-program-rows .crop-program-row');
-  const updated = [];
-  rows.forEach(function(row) {
-    updated.push({
-      dat: parseInt(row.querySelector('.cp-dat-input').value, 10) || 0,
-      type: row.querySelector('.cp-type-input').value,
-      stage: row.querySelector('.cp-stage-input').value.trim(),
-      title: row.querySelector('.cp-title-input').value.trim(),
-      note: row.querySelector('.cp-note-input').value.trim()
+  const gk = currentCropProgramGroup;
+  const before = cropPrograms[gk] || [];
+  const updated = readCropProgramDraft().filter(function(item) { return item.title; });
+  // An item already done on a trial stays on that trial's record even after it leaves the preset
+  before.filter(function(o) { return !updated.some(function(n) { return n.uid === o.uid; }); }).forEach(function(o) {
+    state.trials.forEach(function(t) {
+      if (programGroupKey(t) !== gk) return;
+      const ms = (t.maintenanceState || {})[o.uid];
+      if (!ms || !ms.done || !t.details.planting) return;
+      const ev = computePlannedItems(t).find(function(x) { return x.id === o.uid; });
+      t.customMaintenance.push({ id: 'kept_' + o.uid, type: o.type, title: o.title, date: ms.actualDate || addDaysToDateStr(t.details.planting, o.dat), notes: ev ? ev.note : o.note, done: true, targetKeyword: null, targetCategory: null, productUsed: ms.productUsed || null });
+      delete t.maintenanceState[o.uid];
     });
   });
-  cropPrograms[currentCropProgramGroup] = updated.filter(function(item) { return item.title; });
+  cropPrograms[gk] = updated;
   saveCropPrograms();
+  saveState();
+  cpDraft = JSON.parse(JSON.stringify(updated));
   alert('Saved. This now applies to every trial in this crop group.');
   renderCropProgramRows();
 });
@@ -2223,6 +2570,7 @@ function showArchived() {
 
 function showSettings() {
   hideAllViews();
+  updateBackupUI();
   viewSettings.style.display = 'block';
   backBtn.style.display = 'inline-block';
   appTitle.textContent = 'Settings';
@@ -2267,7 +2615,10 @@ function showTrial(id) {
 }
 
 let currentBackAction = showHome;
-backBtn.addEventListener('click', function() { currentBackAction(); });
+backBtn.addEventListener('click', function() {
+  if (cropProgramDirty() && !confirm('Leave without saving your changes to this preset?')) return;
+  currentBackAction();
+});
 document.getElementById('new-trial-btn').addEventListener('click', showNewTrial);
 document.getElementById('go-rates-btn').addEventListener('click', showRates);
 document.getElementById('go-presets-btn').addEventListener('click', showPresets);
@@ -2867,6 +3218,8 @@ function showCalc() {
   calcEl('calc-trial').innerHTML = '<option value="">— None —</option>' + state.trials.filter(function(t) { return !t.archived; }).map(function(t) { return '<option value="' + t.id + '">' + escHtml(displayTitle(t)) + '</option>'; }).join('');
   calcEl('calc-vol-chips').innerHTML = [['Rice 160', 160], ['Early 300', 300], ['Veg 400', 400], ['Repro 500', 500]].map(function(c) { return '<button type="button" class="add-btn secondary" data-v="' + c[1] + '" style="width:auto; margin:0; padding:7px 12px; font-size:0.82em;">' + c[0] + '</button>'; }).join('');
   calcEl('calc-vol-chips').querySelectorAll('button').forEach(function(b) { b.addEventListener('click', function() { calcEl('calc-volume').value = b.dataset.v; renderCalc(); }); });
+  calcEl('calc-tank-chips').innerHTML = [16, 20, 25, 50, 100, 200].map(function(n) { return '<button type="button" class="add-btn secondary" data-t="' + n + '" style="width:auto; margin:0; padding:7px 12px; font-size:0.82em;">' + n + ' L</button>'; }).join('');
+  calcEl('calc-tank-chips').querySelectorAll('button').forEach(function(b) { b.addEventListener('click', function() { calcEl('calc-mytank').value = b.dataset.t; renderCalc(); }); });
   calcEl('calc-crop').innerHTML = '<option value="">— No crop —</option>' + CROPS.map(function(c) { return '<option value="' + c.key + '">' + c.emoji + ' ' + c.label + '</option>'; }).join('');
   calcEditingId = null;
   calcEl('calc-update-btn').style.display = 'none';
@@ -2916,7 +3269,8 @@ function renderCalc() {
   const mode = calcEl('calc-mode').value;
   const amount = parseFloat(calcEl('calc-amount').value);
   const unit = calcEl('calc-unit').value;
-  const tankL = parseFloat(calcEl('calc-tank').value) || 16;
+  const rateTankL = parseFloat(calcEl('calc-tank').value) || 16;
+  const tankL = parseFloat(calcEl('calc-mytank').value) || rateTankL;
   const vol = parseFloat(calcEl('calc-volume').value);
   const over = (parseFloat(calcEl('calc-over').value) || 0) / 100;
   const areaMode = calcEl('calc-area-mode').value;
@@ -2942,7 +3296,7 @@ function renderCalc() {
     base = af.base; perHa = amount / af.gPerBase; conc = perHa / vol;
   } else {
     const b = calcToBase(amount, unit); base = b.base;
-    if (mode === 'tank') { conc = b.v / tankL; perHa = conc * vol; }
+    if (mode === 'tank') { conc = b.v / rateTankL; perHa = conc * vol; }
     else if (mode === 'liter') { conc = b.v; perHa = conc * vol; }
     else if (mode === 'pct') { conc = b.v * 10; perHa = conc * vol; }
     else { perHa = b.v; conc = perHa / vol; }
@@ -2963,7 +3317,8 @@ function renderCalc() {
   h += row('Total area', round(totalSqm, 2) + ' sqm (' + round(areaHa, 4) + ' ha)');
   h += row('Formulated product to prepare <span style="font-weight:400;font-size:0.8em;">(incl. ' + round(over * 100, 1) + '% overage)</span>', calcQty(productTotal, base), true);
   h += row('Water to prepare', round(waterL, 2) + ' L', true);
-  h += row('Tanks of ' + tankL + ' L', round(tanks, 2) + ' (' + Math.ceil(tanks - 1e-9) + ' to fill)');
+  const fullTanks = Math.floor(tanks + 1e-9), remL = (tanks - fullTanks) * tankL;
+  h += row('Tanks of ' + tankL + ' L', round(tanks, 2) + (remL > 0.05 ? ' (' + (fullTanks ? fullTanks + ' full + ' : '') + round(remL, 2) + ' L' + (fullTanks ? '' : ' of water') + ')' : ' (' + fullTanks + ' full)'));
   h += row('Add per full ' + tankL + ' L tank', calcQty(perTank, base));
   h += row('Mix strength', calcQty(conc, base) + ' per L');
   h += row(perPlotLabel + ' — product', calcQty(perPlotProduct, base));
@@ -2988,13 +3343,13 @@ function calcInputsSnapshot() {
   const g = function(id) { return calcEl(id).value; };
   return { mode: g('calc-mode'), amount: g('calc-amount'), unit: g('calc-unit'), tank: g('calc-tank'), volume: g('calc-volume'),
     areaMode: g('calc-area-mode'), plot: g('calc-plot'), nplots: g('calc-nplots'), total: g('calc-total'), over: g('calc-over'),
-    aiAmt: g('calc-ai-amt'), aiUnit: g('calc-ai-unit'),
+    aiAmt: g('calc-ai-amt'), aiUnit: g('calc-ai-unit'), myTank: g('calc-mytank'),
     productName: calcEl('calc-product').selectedIndex > 0 ? calcEl('calc-product').options[calcEl('calc-product').selectedIndex].textContent : '' };
 }
 function calcSummaryText(inp) {
   const modeTxt = { tank: inp.amount + ' ' + inp.unit + ' / ' + inp.tank + ' L tank', ha: inp.amount + ' ' + inp.unit + '/ha', ai: inp.amount + ' g a.i./ha', liter: inp.amount + ' ' + inp.unit + '/L', pct: inp.amount + '% ' + inp.unit }[inp.mode] || '';
   const area = inp.areaMode === 'plots' ? inp.nplots + ' × ' + inp.plot + ' sqm' : inp.total + ' sqm';
-  return modeTxt + ' · ' + inp.volume + ' L/ha · ' + area;
+  return modeTxt + ' · ' + inp.volume + ' L/ha · ' + area + (inp.myTank && inp.myTank !== inp.tank ? ' · ' + inp.myTank + ' L tank' : '');
 }
 function saveCurrentCalc(asNew) {
   if (!calcLast) { alert('Enter the rate, spray volume and area first.'); return; }
@@ -3036,6 +3391,7 @@ function loadCalcSave(x) {
   calcEl('calc-mode').value = i.mode; updateCalcModeUi();
   calcEl('calc-unit').value = i.unit;
   [['calc-amount', 'amount'], ['calc-tank', 'tank'], ['calc-volume', 'volume'], ['calc-area-mode', 'areaMode'], ['calc-plot', 'plot'], ['calc-nplots', 'nplots'], ['calc-total', 'total'], ['calc-over', 'over'], ['calc-ai-amt', 'aiAmt'], ['calc-ai-unit', 'aiUnit']].forEach(function(p) { calcEl(p[0]).value = i[p[1]]; });
+  calcEl('calc-mytank').value = i.myTank || i.tank || 16;
   calcEditingId = x.id;
   calcEl('calc-save-name').value = x.name;
   const ub = calcEl('calc-update-btn'); ub.textContent = '✏️ Update this saved calculation'; ub.style.display = 'block';
@@ -3076,7 +3432,7 @@ function setCalcAiFromProduct(prod, idx) {
 }
 (function wireCalc() {
   calcEl('calc-ai-pick').addEventListener('change', function() { if (calcActiveProduct) { setCalcAiFromProduct(calcActiveProduct, parseInt(calcEl('calc-ai-pick').value, 10) || 0); renderCalc(); } });
-  ['calc-amount', 'calc-unit', 'calc-tank', 'calc-volume', 'calc-plot', 'calc-nplots', 'calc-total', 'calc-over', 'calc-area-mode', 'calc-ai-amt', 'calc-ai-unit'].forEach(function(id) {
+  ['calc-amount', 'calc-unit', 'calc-tank', 'calc-volume', 'calc-plot', 'calc-nplots', 'calc-total', 'calc-over', 'calc-area-mode', 'calc-ai-amt', 'calc-ai-unit', 'calc-mytank'].forEach(function(id) {
     calcEl(id).addEventListener('input', renderCalc);
     calcEl(id).addEventListener('change', renderCalc);
   });
@@ -3087,6 +3443,7 @@ function setCalcAiFromProduct(prod, idx) {
     const plot = parseFloat(t.details.plotSizeSqm) || 0, total = parseFloat(t.details.totalAreaSqm) || 0;
     if (plot) { calcEl('calc-area-mode').value = 'plots'; calcEl('calc-plot').value = plot; }
     else if (total) { calcEl('calc-area-mode').value = 'total'; calcEl('calc-total').value = total; }
+    if (t.reps) calcEl('calc-nplots').value = t.reps;
     renderCalc();
   });
   calcEl('calc-product').addEventListener('change', function() {
@@ -3128,6 +3485,27 @@ function setCalcAiFromProduct(prod, idx) {
   });
   document.getElementById('go-calc-btn').addEventListener('click', showCalc);
 })();
+
+// ---- Mix list: total of each product to bring to one site on one day ----
+function mixListHtml(events, open) {
+  const items = {}, order = [], missing = [];
+  events.forEach(function(e) {
+    if (e.checked || !e.trialId || !e.rateTitle) return;
+    const tr = state.trials.find(function(x) { return x.id === e.trialId; });
+    const r = computeItemAmount(tr, e.rateTitle, e.rateNote);
+    if (r.reason) { missing.push(e.rateTitle + ' (' + e.trialName + ')'); return; }
+    const b = r.unit === 'l' ? { v: r.amount * 1000, base: 'ml' } : calcToBase(r.amount, r.unit);
+    const k = e.rateTitle.toLowerCase() + '|' + b.base;
+    if (!items[k]) { items[k] = { name: e.rateTitle, base: b.base, v: 0, water: 0, trials: 0 }; order.push(k); }
+    items[k].v += b.v; items[k].trials++;
+    if (r.tanks != null) items[k].water += r.tanks * r.tankSizeL;
+  });
+  if (!order.length && !missing.length) return '';
+  return '<details class="mix-list"' + (open ? ' open' : '') + '><summary>🧺 To bring · ' + (order.length + missing.length) + '</summary>' + order.map(function(k) {
+    const x = items[k];
+    return '<div class="mix-row"><span>' + escHtml(x.name) + (x.trials > 1 ? ' <small>(' + x.trials + ' applications)</small>' : '') + '</span><b>' + calcQty(x.v, x.base) + (x.water ? ' <small>in ' + round(x.water, 1) + ' L water</small>' : '') + '</b></div>';
+  }).join('') + missing.map(function(m) { return '<div class="mix-row"><span>' + escHtml(m) + '</span><small>⚠ no amount yet</small></div>'; }).join('') + '</details>';
+}
 
 // ---- This Week (by site) ----
 let weekOffsetDays = 0;
@@ -3192,6 +3570,7 @@ function renderWeek() {
         html += '<div class="week-item" data-trial="' + (e.trialId || '') + '" style="font-size:0.84em; padding:5px 0; cursor:pointer;' + (e.checked ? 'opacity:0.5; text-decoration:line-through;' : '') + '">' +
           e.trialEmoji + ' <b>' + escHtml(e.trialName) + '</b> — ' + e.title + ' <span class="tag ' + tagClass + '">' + tagLabel + '</span>' + amtHtml + '</div>';
       });
+      html += mixListHtml(bySite[k], isToday(day));
     });
     card.innerHTML = html;
     card.querySelectorAll('.week-item').forEach(function(el) {
@@ -3285,6 +3664,7 @@ document.getElementById('create-trial-btn').addEventListener('click', function()
   const trial = makeTrial(selectedCropKey, variety, trialType, targetPestKey, targetPestOther);
   trial.details.site = document.getElementById('nt-site').value.trim();
   if (selectedCropKey === 'corn') trial.details.cornType = document.getElementById('nt-corn-type').value || 'field';
+  normalizeTrial(trial);
   state.trials.push(trial);
   saveState();
   document.getElementById('nt-variety').value = '';
@@ -3729,7 +4109,8 @@ function renderDetails() {
   dRate.value = t.details.rateKey || 'wet';
   dTotalArea.value = t.details.totalAreaSqm || '';
   dPlotSize.value = t.details.plotSizeSqm || '';
-  riceRateCard.style.display = 'none'; // rice fertilizer is now an editable Crop Program (Home → Crop Programs → Rice)
+  riceRateCard.style.display = t.details.cropKey === 'rice' ? 'block' : 'none';
+  renderPlotLayout(t);
   document.getElementById('d-site').value = t.details.site || '';
   refreshSiteList();
   document.getElementById('d-corn-type-field').style.display = t.details.cropKey === 'corn' ? 'block' : 'none';
@@ -3905,6 +4286,7 @@ dPlanting.addEventListener('change', function() {
   el.addEventListener('input', function() {
     const t = currentTrial(); if (!t) return;
     t.details[keys[i]] = el.value;
+    updatePlotLayoutSummary(t);
     saveState();
     renderMaintenance();
     renderOverview();
@@ -4455,6 +4837,205 @@ document.getElementById('ma-save-btn').addEventListener('click', function() {
   renderOverview();
 });
 
+// ---- Maintenance: suggested items (this crop's presets + matching Rate Reference products) ----
+let suggestShowAll = false, suggestTrialId = null;
+function suggestMatchesPest(t, targetText) {
+  const txt = (targetText || '').toLowerCase().trim();
+  if (!txt || !t.details.targetPestKey) return false;
+  let names = [];
+  if (t.details.targetPestKey === 'other') names = [t.details.targetPestOther];
+  else {
+    const p = TARGET_PESTS.find(function(x) { return x.key === t.details.targetPestKey; });
+    if (p) names = [p.label, p.localName, p.scientificName, p.eppoCode, p.key];
+  }
+  const words = txt.split(/[^a-z0-9]+/);
+  return names.some(function(n) {
+    n = (n || '').toLowerCase().trim();
+    if (!n) return false;
+    if (n.length < 5) return words.indexOf(n) !== -1;
+    return txt.indexOf(n) !== -1 || (txt.length >= 4 && n.indexOf(txt) !== -1);
+  });
+}
+function buildSuggestions(t) {
+  const out = [];
+  const custom = t.customMaintenance || [];
+  const plannedTitles = computePlannedItems(t).map(function(x) { return x.title.toLowerCase(); });
+  ['insecticide', 'fungicide', 'herbicide', 'fertilizer'].forEach(function(cat) {
+    (rateLibrary[cat] || []).forEach(function(prod) {
+      if (cat === 'fertilizer' && plannedTitles.indexOf((prod.name || '').toLowerCase()) !== -1) return;
+      findCropRateBlocks(prod, t.details.crop).forEach(function(block, bi) {
+        (block.targets || []).forEach(function(tg, ti) {
+          const key = cat + '|' + prod.id + '|' + bi + '|' + ti;
+          const mine = custom.filter(function(c) { return c.suggestKey === key; });
+          const already = mine.length > 0 || custom.some(function(c) {
+            return !c.suggestKey && (c.title || '').toLowerCase() === prod.name.toLowerCase() && (!tg.target || (c.notes || '').toLowerCase().indexOf(tg.target.toLowerCase()) !== -1);
+          });
+          const sd = parseInt(tg.startDat, 10);
+          out.push({ key: key, cat: cat, prod: prod, block: block, tg: tg, dat: isNaN(sd) ? null : sd,
+            interval: parseInt(tg.intervalDays, 10) || 0, count: Math.max(1, parseInt(tg.frequency, 10) || 1),
+            match: cat !== 'fertilizer' && suggestMatchesPest(t, tg.target), already: already,
+            canUndo: mine.length > 0 && mine.every(function(c) { return !c.done; }) });
+        });
+      });
+    });
+  });
+  return out.sort(function(a, b) {
+    return (a.already - b.already) || (b.match - a.match) || ((a.dat === null ? 9999 : a.dat) - (b.dat === null ? 9999 : b.dat));
+  });
+}
+function renderSuggestions(t) {
+  const card = document.getElementById('suggest-card'), list = document.getElementById('suggest-list');
+  if (suggestTrialId !== t.id) { suggestTrialId = t.id; suggestShowAll = false; }
+  const cropPresets = presets.filter(function(p) { return p.cropKey && p.cropKey === t.details.cropKey; });
+  const items = buildSuggestions(t);
+  if (!t.details.planting || (!cropPresets.length && !items.length)) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  document.getElementById('suggest-title').textContent = '💡 Suggested for ' + t.details.crop + ' · ' + (cropPresets.length + items.length);
+  let html = cropPresets.map(function(p) {
+    const n = p.items.length + (p.slots || []).length;
+    const used = (t.customMaintenance || []).some(function(c) { return String(c.id).indexOf('preset_' + p.id + '_') === 0 || String(c.id).indexOf('presetslot_' + p.id + '_') === 0; });
+    return '<div class="sg-row"><div><div class="sg-name">📋 ' + escHtml(p.name) + '</div><div class="sg-meta">Your preset · ' + n + ' item' + (n === 1 ? '' : 's') + '</div></div>' +
+      (used ? '<span class="sg-meta">✓ Applied</span>' : '<button type="button" class="sg-btn primary" data-preset="' + escHtml(p.id) + '">Apply</button>') + '</div>';
+  }).join('');
+  const shown = suggestShowAll ? items : items.slice(0, 5);
+  html += shown.map(function(x) {
+    const when = x.dat === null ? 'No start DAT saved' : x.dat + ' DAT (' + fmtMMDDYYYY(addDaysToDateStr(t.details.planting, x.dat)) + ')';
+    const rep = x.interval && x.count > 1 ? ' · every ' + x.interval + ' days × ' + x.count : '';
+    const rate = [x.tg.tank, x.tg.ha].filter(Boolean).join(' · ');
+    const what = [x.block.cropType, x.tg.target].filter(Boolean).join(' · ') || x.cat;
+    const btn = x.already ? (x.canUndo ? '<button type="button" class="sg-btn" data-undo="' + escHtml(x.key) + '">Undo</button>' : '<span class="sg-meta">✓ Added</span>')
+      : '<button type="button" class="sg-btn primary" data-add="' + escHtml(x.key) + '">' + (x.dat === null ? 'Set date' : '+ Add') + '</button>';
+    return '<div class="sg-row"><div><div class="sg-name">' + escHtml(x.prod.name) + (x.match ? ' <span class="tag tag-pest">🎯 TARGET PEST</span>' : '') + '</div>' +
+      '<div class="sg-meta">' + escHtml(what) + (rate ? ' — ' + escHtml(rate) : '') + '<br>' + when + rep + '</div></div>' + btn + '</div>';
+  }).join('');
+  if (items.length > 5) html += '<button type="button" class="sg-btn" id="suggest-more" style="width:100%; margin-top:8px;">' + (suggestShowAll ? 'Show fewer' : 'Show all ' + items.length + ' products') + '</button>';
+  list.innerHTML = html;
+}
+document.getElementById('suggest-list').addEventListener('click', function(e) {
+  const btn = e.target.closest('button'); const t = currentTrial();
+  if (!btn || !t) return;
+  if (btn.id === 'suggest-more') { suggestShowAll = !suggestShowAll; renderSuggestions(t); return; }
+  if (btn.dataset.preset) {
+    const preset = presets.find(function(p) { return p.id === btn.dataset.preset; });
+    if (preset) applyPresetToTrial(t, preset);
+    return;
+  }
+  if (btn.dataset.undo) {
+    t.customMaintenance = t.customMaintenance.filter(function(c) { return c.suggestKey !== btn.dataset.undo; });
+    saveState(); renderMaintenance(); renderOverview();
+    return;
+  }
+  const x = buildSuggestions(t).find(function(i) { return i.key === btn.dataset.add; });
+  if (!x) return;
+  if (x.dat === null) {
+    openMaintAddModal();
+    maType.value = categoryToType(x.cat);
+    populateMaProductSelect();
+    applyTargetToAddItemForm(x.prod, x.tg, t);
+    return;
+  }
+  const notes = [x.prod.formulation, (x.prod.activeIngredients || []).length ? aiDisplayString(x.prod.activeIngredients) : '',
+    [x.tg.target, x.tg.tank, x.tg.ha, x.tg.timing].filter(Boolean).join(' — ')].filter(Boolean).join(' · ');
+  const n = x.interval ? x.count : 1;
+  for (let i = 0; i < n; i++) {
+    t.customMaintenance.push({ id: 'c' + Date.now() + '_s' + i, type: categoryToType(x.cat), title: x.prod.name,
+      date: addDaysToDateStr(t.details.planting, x.dat + x.interval * i), notes: notes, done: false, suggestKey: x.key });
+  }
+  saveState(); renderMaintenance(); renderOverview();
+});
+
+// ---- Maintenance: grid view (products × DAT) ----
+let maintView = 'list';
+try { maintView = localStorage.getItem('trial-calendar-maint-view') === 'grid' ? 'grid' : 'list'; } catch (e) { }
+function renderMaintenance() {
+  renderMaintenanceList();
+  const t = currentTrial(); if (!t) return;
+  renderSuggestions(t);
+  const wrap = document.getElementById('maint-grid-wrap');
+  const hasItems = t.details.planting && (computePlannedItems(t).length || (t.customMaintenance || []).length);
+  const gridOn = maintView === 'grid' && hasItems;
+  document.getElementById('mv-list').classList.toggle('active', maintView !== 'grid');
+  document.getElementById('mv-grid').classList.toggle('active', maintView === 'grid');
+  wrap.style.display = gridOn ? 'block' : 'none';
+  maintList.style.display = gridOn ? 'none' : 'block';
+  if (gridOn) renderMaintGrid(t);
+}
+function renderMaintGrid(t) {
+  const planting = t.details.planting;
+  const cells = {};      // rowKey|dat -> { entries:[{kind,ref,done}] }
+  const rows = {};       // rowKey -> { type, title, note }
+  const rowOrder = [];
+  const cols = {};
+  function addEntry(type, title, note, dat, entry) {
+    const rk = type + '|' + title;
+    if (!rows[rk]) { rows[rk] = { type: type, title: title, note: note }; rowOrder.push(rk); }
+    cols[dat] = true;
+    const ck = rk + '|' + dat;
+    (cells[ck] = cells[ck] || []).push(entry);
+  }
+  computePlannedItems(t).forEach(function(ev) {
+    const ms = maintState(t, ev.id);
+    let cleanNote = ev.note || '';
+    if (ev.stage) { const suf = ' — ' + ev.stage; if (cleanNote.slice(-suf.length) === suf) cleanNote = cleanNote.slice(0, -suf.length); else if (cleanNote === ev.stage) cleanNote = ''; }
+    addEntry(ev.type, ev.title, cleanNote, ev.dat, { kind: 'planned', id: ev.id, done: !!ms.done });
+  });
+  (t.customMaintenance || []).forEach(function(c) {
+    if (!c.date) return;
+    addEntry(c.type, c.title, c.notes || '', daysBetween(planting, c.date), { kind: 'added', id: c.id, done: !!c.done });
+  });
+  (t.extraMaintCols || []).forEach(function(d) { cols[d] = true; });
+  const colList = Object.keys(cols).map(Number).sort(function(a, b) { return a - b; });
+  rowOrder.sort(function(a, b) { return (rows[a].type === rows[b].type) ? 0 : (rows[a].type === 'fert' ? -1 : 1); });
+
+  let html = '<tr><th>Product</th>' + colList.map(function(d) {
+    const dt = addDays(planting, d);
+    return '<th>' + d + '<span class="mg-date">' + fmtMMDDYYYY(localDateStr(dt)).slice(0, 5) + '</span></th>';
+  }).join('') + '</tr>';
+  rowOrder.forEach(function(rk) {
+    const r = rows[rk];
+    html += '<tr><td><span class="mg-tag ' + r.type + '"></span>' + escHtml(r.title) + '</td>' + colList.map(function(d) {
+      const list = cells[rk + '|' + d];
+      if (!list) return '<td><button type="button" class="mg-cell empty" data-rk="' + escHtml(rk) + '" data-dat="' + d + '" aria-label="Add">＋</button></td>';
+      const allDone = list.every(function(e) { return e.done; });
+      const isAdded = list.every(function(e) { return e.kind === 'added'; });
+      return '<td><button type="button" class="mg-cell' + (allDone ? ' done' : '') + (isAdded ? ' added' : '') + '" data-rk="' + escHtml(rk) + '" data-dat="' + d + '">' + (allDone ? '✓' : '◯') + '</button></td>';
+    }).join('') + '</tr>';
+  });
+  const grid = document.getElementById('maint-grid');
+  grid.innerHTML = html;
+  grid.querySelectorAll('.mg-cell').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const rk = btn.dataset.rk, dat = parseInt(btn.dataset.dat, 10);
+      const list = cells[rk + '|' + dat];
+      if (!list) {
+        const r = rows[rk];
+        const dateStr = addDaysToDateStr(planting, dat);
+        if (!confirm('Add "' + r.title + '" on DAT ' + dat + ' (' + fmtMMDDYYYY(dateStr) + ')?')) return;
+        t.customMaintenance.push({ id: 'c' + Date.now() + '_g', type: r.type, title: r.title, date: dateStr, notes: r.note, done: false });
+      } else {
+        const target = !list.every(function(e) { return e.done; });
+        list.forEach(function(e) {
+          if (e.kind === 'planned') { const ms = maintState(t, e.id); ms.done = target; if (target && !ms.actualDate) ms.actualDate = todayStr(); }
+          else { const c = t.customMaintenance.find(function(x) { return x.id === e.id; }); if (c) c.done = target; }
+        });
+      }
+      saveState(); renderMaintenance(); renderOverview();
+    });
+  });
+}
+document.getElementById('mv-list').addEventListener('click', function() { maintView = 'list'; try { localStorage.setItem('trial-calendar-maint-view', 'list'); } catch (e) { } renderMaintenance(); });
+document.getElementById('mv-grid').addEventListener('click', function() { maintView = 'grid'; try { localStorage.setItem('trial-calendar-maint-view', 'grid'); } catch (e) { } renderMaintenance(); });
+document.getElementById('mg-add-col-btn').addEventListener('click', function() {
+  const t = currentTrial(); if (!t) return;
+  const inp = document.getElementById('mg-col-custom');
+  const v = parseInt(inp.value, 10);
+  if (isNaN(v) || v < 0) { alert('Enter a valid DAT number.'); return; }
+  if (!Array.isArray(t.extraMaintCols)) t.extraMaintCols = [];
+  if (t.extraMaintCols.indexOf(v) === -1) t.extraMaintCols.push(v);
+  inp.value = '';
+  saveState(); renderMaintenance();
+});
+
 // ================= PRESETS =================
 let presetDraftItems = [];
 let currentPresetCat = 'fertilizer';
@@ -4622,7 +5203,21 @@ document.getElementById('pf-save-btn').addEventListener('click', function() {
 });
 
 
+function renderDefaultPresets() {
+  const list = document.getElementById('default-presets-list');
+  list.innerHTML = '';
+  CROP_PROGRAM_GROUPS.forEach(function(g) {
+    const n = (cropPrograms[g.key] || []).length;
+    const div = document.createElement('div');
+    div.className = 'plan-entry';
+    div.style.cursor = 'pointer';
+    div.innerHTML = '<div><div class="plan-entry-name">⭐ ' + g.label + '</div><div class="plan-entry-meta">' + g.sub + ' · ' + (n ? n + ' items' : 'empty — tap to set up') + '</div></div><div class="trial-arrow">›</div>';
+    div.addEventListener('click', function() { showCropProgramEditor(g.key); currentBackAction = showPresets; });
+    list.appendChild(div);
+  });
+}
 function renderPresetsList() {
+  renderDefaultPresets();
   presetsList.innerHTML = '';
   if (!presets.length) {
     presetsList.innerHTML = '<div class="empty-state">No presets yet. Build one — e.g. "Rice Herbicide" — with products, timing, and frequency, then apply it to any trial.</div>';
@@ -4700,6 +5295,9 @@ document.getElementById('apply-preset-confirm-btn').addEventListener('click', fu
   const t = currentTrial(); if (!t) return;
   const preset = presets.find(function(p) { return p.id === applyPresetSelect.value; });
   if (!preset) { alert('Choose a preset first.'); return; }
+  applyPresetToTrial(t, preset);
+});
+function applyPresetToTrial(t, preset) {
   if (!t.details.planting) { alert('Set a Planting Date in Details first — dates are calculated from it.'); return; }
 
   preset.items.forEach(function(item) {
@@ -4736,13 +5334,13 @@ document.getElementById('apply-preset-confirm-btn').addEventListener('click', fu
     }
   });
 
-  (preset.slots || []).forEach(function(slot) {
+  (preset.slots || []).forEach(function(slot, slotIdx) {
     const count = Math.max(1, slot.repeatCount || 1);
     const interval = slot.intervalDays || 0;
     for (let i = 0; i < count; i++) {
       const dateStr = addDaysToDateStr(t.details.planting, slot.startDat + (interval * i));
       t.customMaintenance.push({
-        id: 'presetslot_' + preset.id + '_' + i + '_' + Date.now(),
+        id: 'presetslot_' + preset.id + '_' + slotIdx + '_' + i + '_' + Date.now(),
         type: categoryToType(slot.category),
         title: slot.title,
         date: dateStr,
@@ -4760,7 +5358,7 @@ document.getElementById('apply-preset-confirm-btn').addEventListener('click', fu
   renderMaintenance();
   renderOverview();
   alert('"' + preset.name + '" applied — ' + preset.items.length + ' product(s) added to your schedule below. Feel free to edit or remove any individual date.');
-});
+}
 
 function categoryToType(category) { return category === 'fertilizer' ? 'fert' : 'pest'; }
 
@@ -4864,6 +5462,17 @@ function formatItemAmount(r) {
   return txt;
 }
 
+// "🧪 5.71 kg total · 285.7 g per plot" for one application
+function itemAmountHtml(t, title, note) {
+  const txt = formatItemAmount(computeItemAmount(t, title, note));
+  const plot = parseFloat(t.details.plotSizeSqm) || 0, parsed = extractRateNumbers(note);
+  let per = '';
+  if (plot && parsed && (parsed.mode === 'perHa' || parsed.mode === 'perHaViaTank')) {
+    const r = computeItemAmount({ details: { totalAreaSqm: plot } }, title, note);
+    per = calcQty(r.amount, r.unit === 'l' ? 'L' : r.unit) + ' per plot';
+  }
+  return txt || per ? '<div class="note amount-note">🧪 ' + [txt && txt + ' total', per].filter(Boolean).join(' · ') + '</div>' : '';
+}
 function computeTotalUsageSummary(t) {
   const groups = {}; // title -> { amounts per unit, unresolved: bool }
 
@@ -4932,7 +5541,7 @@ function renderSupplies() {
   }).join('');
 }
 
-function renderMaintenance() {
+function renderMaintenanceList() {
   const t = currentTrial(); if (!t) return;
   const planting = t.details.planting;
   maintList.innerHTML = '';
@@ -5007,7 +5616,7 @@ function renderMaintenance() {
         }
 
         const actualDateVal = ms.actualDate || localDateStr(plannedDate);
-        group.innerHTML = '<div class="maint-planned-row ' + catClass + '"><div class="maint-title-block"><span class="title-text" style="' + (ms.done ? 'text-decoration:line-through;opacity:0.6;' : '') + '">' + ev.title + '</span><span class="tag ' + tagClass + '">' + tagLabel + '</span><span class="tag tag-planned">PLANNED · ' + ev.dat + ' DAT</span><div class="note">' + fmt(plannedDate) + '</div><div class="note">' + ev.note + '</div>' + productPickerHtml + rainBadgeHtml((ms.actualDate || localDateStr(plannedDate))) + '</div></div><div class="maint-actual-row"><div class="chk-cell"><input type="checkbox" class="maint-done" ' + (ms.done ? 'checked' : '') + '></div><div class="date-field-wrap"><div class="date-field-display">' + fmtMMDDYYYY(actualDateVal) + '</div><input type="date" class="maint-actual-date date-field-native" value="' + actualDateVal + '"></div><div class="maint-actual-dat">' + (actualDat !== null ? actualDat + ' DAT' : '—') + '</div></div>';
+        group.innerHTML = '<div class="maint-planned-row ' + catClass + '"><div class="maint-title-block"><span class="title-text" style="' + (ms.done ? 'text-decoration:line-through;opacity:0.6;' : '') + '">' + ev.title + '</span><span class="tag ' + tagClass + '">' + tagLabel + '</span><span class="tag tag-planned">PLANNED · ' + ev.dat + ' DAT</span><div class="note">' + fmt(plannedDate) + '</div><div class="note">' + ev.note + '</div>' + itemAmountHtml(t, ev.title, ev.note) + productPickerHtml + rainBadgeHtml((ms.actualDate || localDateStr(plannedDate))) + '</div></div><div class="maint-actual-row"><div class="chk-cell"><input type="checkbox" class="maint-done" ' + (ms.done ? 'checked' : '') + '></div><div class="date-field-wrap"><div class="date-field-display">' + fmtMMDDYYYY(actualDateVal) + '</div><input type="date" class="maint-actual-date date-field-native" value="' + actualDateVal + '"></div><div class="maint-actual-dat">' + (actualDat !== null ? actualDat + ' DAT' : '—') + '</div></div>';
         group.querySelector('.maint-done').addEventListener('change', function(e) {
           ms.done = e.target.checked;
           if (ms.done && !ms.actualDate) ms.actualDate = todayStr();
@@ -5068,7 +5677,7 @@ function renderMaintenance() {
           }
         }
 
-        group.innerHTML = '<div class="maint-planned-row ' + catClass + '"><div class="maint-title-block"><span class="title-text" style="' + (c.done ? 'text-decoration:line-through;opacity:0.6;' : '') + '">' + c.title + '</span><span class="tag ' + tagClass + '">' + tagLabel + '</span><span class="tag tag-added">ADDED' + (dat !== null ? ' · ' + dat + ' DAT' : '') + '</span><div class="note">' + fmt(new Date(c.date + 'T00:00:00')) + '</div>' + (c.notes ? '<div class="note">' + c.notes + '</div>' : '') + slotPickerHtml + rainBadgeHtml(c.date) + '</div><button class="maint-remove-btn" data-id="' + c.id + '">Remove</button></div><div class="maint-actual-row"><div class="chk-cell"><input type="checkbox" class="maint-custom-done" ' + (c.done ? 'checked' : '') + '></div><div class="date-field-wrap"><div class="date-field-display">' + fmtMMDDYYYY(c.date) + '</div><input type="date" class="maint-custom-date date-field-native" value="' + c.date + '"></div><div class="maint-actual-dat"></div></div>';
+        group.innerHTML = '<div class="maint-planned-row ' + catClass + '"><div class="maint-title-block"><span class="title-text" style="' + (c.done ? 'text-decoration:line-through;opacity:0.6;' : '') + '">' + c.title + '</span><span class="tag ' + tagClass + '">' + tagLabel + '</span><span class="tag tag-added">ADDED' + (dat !== null ? ' · ' + dat + ' DAT' : '') + '</span><div class="note">' + fmt(new Date(c.date + 'T00:00:00')) + '</div>' + (c.notes ? '<div class="note">' + c.notes + '</div>' + itemAmountHtml(t, c.title, c.notes) : '') + slotPickerHtml + rainBadgeHtml(c.date) + '</div><button class="maint-remove-btn" data-id="' + c.id + '">Remove</button></div><div class="maint-actual-row"><div class="chk-cell"><input type="checkbox" class="maint-custom-done" ' + (c.done ? 'checked' : '') + '></div><div class="date-field-wrap"><div class="date-field-display">' + fmtMMDDYYYY(c.date) + '</div><input type="date" class="maint-custom-date date-field-native" value="' + c.date + '"></div><div class="maint-actual-dat"></div></div>';
         group.querySelector('.maint-custom-done').addEventListener('change', function(e) {
           c.done = e.target.checked; saveState(); renderMaintenance(); renderOverview();
         });
